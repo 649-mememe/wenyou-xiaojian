@@ -1,0 +1,2657 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="only light">
+<title>文游小笺</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{
+  --bg:#fffcfd; --card:#ffffff; --line:#e6e4df; --line2:#efede8;
+  --text:#333333; --muted:#8a8a8a; --primary:#fbe7ee; --primary-dark:#9a586b; --select-text:#7a4b55;
+  --danger:#b07a6e; --row-hover:#faf9f6; --row-sel:#fef6f8; --head:#f3f8f4; --card-shadow:0 2px 10px rgba(143,175,153,.10), 0 1px 3px rgba(143,175,153,.06);
+  --input-bg:#ffffff; --input-border:#d9d6d0; --btn-bg:#ffffff; --btn-border:#d9d6d0; --btn-text:#444444;
+  --sample-bg:#f7f6f3; --warm:#fbfbf9; --mask:rgba(40,40,40,.35); --shadow:0 8px 30px rgba(0,0,0,.08); --toast:#5a5a5a;
+  color-scheme:only light;
+}
+html[data-theme="dark"]{
+  --bg:#1b1c1f; --card:#24262b; --line:#34373e; --line2:#2d3036;
+  --text:#e6e6e3; --muted:#9a9ca3; --primary:#ddb0bd; --primary-dark:#e3a3b5; --select-text:#332026;
+  --danger:#c99589; --row-hover:#282b31; --row-sel:#3d3035; --head:#252b27; --card-shadow:0 2px 10px rgba(0,0,0,.25);
+  --input-bg:#1f2125; --input-border:#3a3d45; --btn-bg:#2a2d33; --btn-border:#3d414a; --btn-text:#dcdcd8;
+  --sample-bg:#202226; --warm:#202226; --mask:rgba(0,0,0,.55); --shadow:0 8px 30px rgba(0,0,0,.35); --toast:#4a4a4a;
+  color-scheme:dark;
+}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:10;background:#fdf3f6;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+html[data-theme="dark"] header{background:#2b2226}
+h1{font-size:18px;margin:0;letter-spacing:.5px;font-weight:600}
+.header-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+main{max-width:1180px;margin:0 auto;padding:14px 14px 70px}
+.btn{cursor:pointer;border:1px solid var(--btn-border);background:var(--btn-bg);color:var(--btn-text);padding:7px 12px;border-radius:9px;font-size:13px;transition:.15s;font-family:inherit}
+.btn:hover{border-color:var(--primary);color:var(--primary-dark)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--select-text);font-weight:600}
+.btn.primary:hover{filter:brightness(.97);color:var(--select-text)}
+.btn.danger{color:var(--danger);border-color:var(--line)}
+.btn.danger:hover{border-color:var(--danger);color:var(--danger)}
+.btn.small{padding:4px 8px;font-size:12px;border-radius:7px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat .label{color:var(--muted);font-size:12px}
+.stat .value{font-size:20px;font-weight:700;margin-top:2px;color:var(--text)}
+.tabs{display:flex;gap:8px;margin:4px 0 12px;flex-wrap:wrap}
+.tab{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--muted);font-size:13px;font-family:inherit}
+.tab.active{background:var(--primary);color:var(--select-text);border-color:var(--primary);font-weight:600}
+.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:12px;margin:0 0 10px;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.legend .lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.legend .dot{width:8px;height:8px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.filters input,.filters select{background:var(--input-bg);border:1px solid var(--input-border);color:var(--text);border-radius:8px;padding:6px 8px;font-size:13px;font-family:inherit;height:34px;box-sizing:border-box}
+.filters .btn{height:34px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}
+.filters .q-wrap{position:relative;flex:1;min-width:150px}
+.filters .q-wrap #q-keyword{width:100%;flex:none;min-width:0;box-sizing:border-box;height:34px}
+.q-suggest{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.14);max-height:240px;overflow-y:auto;z-index:40}
+.q-suggest .sug-item{display:block;width:100%;text-align:left;padding:8px 12px;border:0;background:transparent;color:var(--text);font-family:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.q-suggest .sug-item:hover,.q-suggest .sug-item:active{background:var(--row-hover)}
+.q-suggest .sug-type{color:var(--muted);font-size:11px;margin-left:4px}
+.filters .inline{display:inline-flex;align-items:center;gap:4px;color:var(--muted);font-size:12px;white-space:nowrap}
+.filters .inline input{padding:5px 6px;height:34px;box-sizing:border-box}
+.filters .inline input[type="number"]{width:72px}
+.filters .inline input[type="date"]{width:132px}
+.batch-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--row-sel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:13px;color:var(--text)}
+.batch-bar select{background:var(--input-bg);border:1px solid var(--input-border);color:var(--text);border-radius:7px;padding:4px 8px;font-size:12px;font-family:inherit}
+.batch-locked header .btn:not(#themeBtn),.batch-locked .action-bar .btn,.batch-locked .tabs .tab,.batch-locked .fab-add,.batch-locked [data-action="edit"],.batch-locked [data-action="del"]{opacity:.5;cursor:not-allowed}
+.batch-locked .table-wrap th[data-key]{cursor:not-allowed}
+.batch-locked .filters input,.batch-locked .filters select{opacity:.45;cursor:not-allowed;background:var(--head)}
+.batch-locked .usage-input{opacity:.45;cursor:not-allowed}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--card-shadow)}
+table{width:100%;border-collapse:collapse;min-width:1180px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line2);font-size:13px;white-space:nowrap;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;background:var(--head);user-select:none}
+th[data-key]{cursor:pointer}
+th[data-key]:hover{color:var(--primary-dark)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--row-hover)}
+tbody tr.selected{background:var(--row-sel)}
+.cat{display:inline-flex;align-items:center;gap:5px;color:var(--text)}
+.muted{color:var(--muted);font-size:12px}
+.small{font-size:11px}
+.link{cursor:pointer;color:var(--primary-dark)}
+.link:hover{text-decoration:underline}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;box-shadow:var(--card-shadow)}
+.card h3{margin:0 0 10px;font-size:15px}
+.sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.sum-item{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;transition:.15s;box-shadow:var(--card-shadow)}
+.sum-item:hover{border-color:var(--primary)}
+.sum-item .t{font-weight:600;margin-bottom:6px;font-size:15px}
+.rank-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 4px;border-bottom:1px solid var(--line2);align-items:center}
+.rank-row:last-child{border-bottom:none}
+.rank-name{font-weight:600}
+.rank-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mask{position:fixed;inset:0;background:var(--mask);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:24px 10px;overflow-y:auto}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:14px;max-width:760px;width:100%;padding:18px;margin:auto 0;box-shadow:var(--shadow)}
+.modal h2{margin:0 0 12px;font-size:17px;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.span2{grid-column:1/-1}
+.grid2 label,.grid3 label,.full label,.bp-f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+label input,label select,label textarea,.bp-f input,.bp-f select{background:var(--input-bg);border:1px solid var(--input-border);color:var(--text);border-radius:8px;padding:9px 10px;font-size:13px;font-family:inherit;width:100%}
+label input:disabled,label select:disabled{opacity:.55;background:var(--head)}
+label input:focus,label select:focus,label textarea:focus,.bp-f input:focus,.bp-f select:focus{outline:none;border-color:var(--primary)}
+input[type="checkbox"],input[type="radio"]{accent-color:var(--primary)}
+.full{margin-top:12px}
+.hint{color:var(--muted);font-size:12px;margin-top:10px;line-height:1.6}
+.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
+.form-actions .left{margin-right:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.detail-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.detail-stat{background:var(--warm);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:var(--card-shadow)}
+.detail-stat .label{font-size:11px;color:var(--muted)}
+.detail-stat .value{font-size:17px;font-weight:700;margin-top:2px}
+.item{padding:8px 0;border-bottom:1px solid var(--line2)}
+.item:last-child{border-bottom:none}
+.item-meta{color:var(--muted);font-size:12px;margin-top:2px}
+.detail-shops{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.shop-card{background:var(--warm);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+.shop-card:hover{border-color:var(--primary)}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--toast);color:#fff;padding:9px 18px;border-radius:10px;font-size:13px;z-index:99;opacity:0;pointer-events:none;transition:.25s}
+.toast.show{opacity:1}
+.empty{padding:28px 12px;text-align:center;color:var(--muted)}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:16px 0 0}
+pre.sample{background:var(--sample-bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px;overflow-x:auto;color:var(--muted);line-height:1.7;white-space:pre}
+.bp-card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--card)}
+.bp-card.bp-bad{border-color:var(--danger)}
+.bp-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:13px}
+.bp-head .bp-err{color:var(--danger);font-size:12px}
+.bp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.bp-f span{font-size:11px;color:var(--muted)}
+.bp-f input,.bp-f select{padding:6px 8px;font-size:12px;border-radius:6px}
+.list-item{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line2)}
+.list-item:last-child{border-bottom:none}
+.to-top{position:fixed;right:16px;bottom:24px;z-index:40;min-width:48px;height:48px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);box-shadow:var(--shadow);font-size:12px;cursor:pointer;font-family:inherit}
+.to-top:hover{border-color:var(--primary);color:var(--primary-dark)}
+.action-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.action-bar .btn{padding:10px 18px;font-size:14px;border-radius:10px;font-weight:600}
+main .action-bar .btn.primary{margin-left:0;border-radius:999px;padding:11px 24px;font-size:15px}
+.action-bar .btn:not(.primary){background:var(--card);border-color:var(--line);color:var(--text)}
+.action-bar .btn:not(.primary):hover{border-color:var(--primary);color:var(--primary-dark)}
+.gf-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;max-height:54vh;background:var(--card);margin-top:10px}
+.gf-table{min-width:1650px;border-collapse:collapse}
+.gf-table th,.gf-table td{padding:4px 5px;border-bottom:1px solid var(--line2);white-space:nowrap;background:var(--card)}
+.gf-table th{position:sticky;top:0;z-index:2;background:var(--head);font-size:11px;color:var(--muted);font-weight:600}
+.gf-table input,.gf-table select{background:var(--input-bg);border:1px solid var(--input-border);color:var(--text);border-radius:6px;padding:4px 6px;font-size:12px;font-family:inherit;width:100%;min-width:72px}
+.gf-table td.idx{color:var(--muted);font-size:11px;text-align:center;min-width:28px}
+.gf-table input.w-name{min-width:140px}.gf-table input.w-shop,.gf-table input.w-artist{min-width:110px}
+.gf-table input.gf-num{width:66px;min-width:66px}
+.gf-table input.gf-date{width:122px;min-width:122px}
+.gf-table input.gf-note{min-width:140px}
+.gf-table tr.gf-bad td{outline:1px solid var(--danger)}
+html[data-theme="dark"] .gf-table tr.gf-bad td{outline-color:var(--danger)}
+header .header-actions .btn:not(.primary){background:transparent;border-color:var(--line);color:var(--muted);padding:6px 10px}
+header .header-actions .btn:not(.primary):hover{border-color:var(--primary);color:var(--primary-dark)}
+header .header-actions .btn.primary,.action-bar .btn.primary{background:var(--cta);border-color:var(--cta);color:var(--cta-text);font-weight:700;font-size:14px;padding:9px 18px;border-radius:999px;box-shadow:0 3px 10px var(--cta-shadow);margin-left:6px}
+header .header-actions .btn.primary:hover,.action-bar .btn.primary:hover{filter:brightness(1.05);color:var(--cta-text);border-color:var(--cta)}
+:root{--cta:#fbe7ee;--cta-text:#7a4b55;--cta-shadow:rgba(251,231,238,.5)}
+html[data-theme="dark"]{--cta:#ddb0bd;--cta-text:#332026;--cta-shadow:rgba(0,0,0,.45)}
+.usage-input{width:64px;padding:4px 6px;border:1px solid var(--input-border);border-radius:6px;background:var(--input-bg);color:var(--text);font-size:12px;font-family:inherit}
+.fab-add{display:block;position:fixed;right:16px;bottom:84px;z-index:45;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;background:var(--cta);border-color:var(--cta);color:var(--cta-text);box-shadow:0 6px 16px rgba(150,105,118,.30),0 2px 5px rgba(0,0,0,.10)}
+.fab-add:hover{color:var(--cta-text);filter:brightness(1.05)}
+main{padding-bottom:96px}
+@media (max-width:640px){
+  .grid2,.grid3{grid-template-columns:1fr}
+  .stat .value{font-size:17px}
+  header h1{font-size:16px}
+  header{padding:10px 12px;gap:8px}
+  .header-actions{width:100%;margin-left:0;gap:5px;flex-wrap:nowrap;justify-content:space-between}
+  .header-actions .btn{flex:1 1 0;min-width:0;padding:6px 4px;font-size:12px;text-align:center;white-space:nowrap}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>文游小笺</h1>
+  <div class="header-actions">
+    <button class="btn" data-action="toggle-theme" id="themeBtn">暗色</button>
+    <button class="btn" data-action="open-adjust">积分调整</button>
+    <button class="btn" data-action="open-trash">回收站<span id="trash-count"></span></button>
+    <button class="btn" data-action="open-data">数据</button>
+    <button class="btn" data-action="open-settings">设置</button>
+  </div>
+</header>
+<main>
+  <div class="action-bar">
+    <button class="btn primary" data-action="open-add">+ 新增素材</button>
+    <button class="btn" data-action="open-batch">批量录入</button>
+  </div>
+  <section class="stats" id="stats"></section>
+  <nav class="tabs">
+    <button class="tab active" data-action="tab" data-tab="list">素材列表</button>
+    <button class="tab" data-action="tab" data-tab="summary">分类汇总</button>
+    <button class="tab" data-action="tab" data-tab="rank">卖家积分榜</button>
+  </nav>
+
+  <section id="tab-list">
+    <div class="legend">
+      <span>状态图例：</span>
+      <span class="lg"><span class="dot" style="background:#c08b7d"></span>不计分</span>
+      <span class="lg"><span class="dot" style="background:#b79b7e"></span>赞待</span>
+      <span class="lg"><span class="dot" style="background:#9bb09b"></span>可转让</span>
+      <span class="lg"><span class="dot" style="background:#8fa8b8"></span>可赞待</span>
+      <span class="lg"><span class="dot" style="background:#a8a8a8"></span>不可转让</span>
+      <span class="lg"><span class="dot" style="background:#b89b6a"></span>VIP 等级</span>
+    </div>
+    <div class="filters">
+      <div class="q-wrap">
+        <input id="q-keyword" type="text" placeholder="搜索名称、店铺或画师/美工" autocomplete="off">
+        <div class="q-suggest" id="q-suggest" hidden></div>
+      </div>
+      <select id="q-category">
+        <option value="">类别</option>
+      </select>
+      <select id="q-source">
+        <option value="">商品类型</option>
+        <option value="自用">自用</option>
+        <option value="赞待">赞待</option>
+        <option value="购买他人赞待">购买他人赞待</option>
+        <option value="众筹小车">众筹小车</option>
+      </select>
+      <select id="q-points">
+        <option value="">计分</option>
+        <option value="yes">计分</option>
+        <option value="no">不计分</option>
+      </select>
+      <select id="q-transfer">
+        <option value="">转让</option>
+        <option value="yes">可转让</option>
+        <option value="zandai">可赞待</option>
+        <option value="no">不可转让</option>
+      </select>
+      <label class="inline">日期 <input id="q-from" type="date"> ~ <input id="q-to" type="date"></label>
+      <label class="inline">金额 <input id="q-amin" type="number" min="0" step="0.01" placeholder="最小"> ~ <input id="q-amax" type="number" min="0" step="0.01" placeholder="最大"></label>
+      <button class="btn small" data-action="reset-filters">重置筛选</button>
+    </div>
+    <div class="batch-bar" id="batch-bar" hidden>
+      <span>已选 <b id="batch-count">0</b> 条</span>
+      <button class="btn small" data-action="batch-open" data-field="cat">改类别</button>
+      <button class="btn small" data-action="batch-open" data-field="src">改类型</button>
+      <button class="btn small" data-action="batch-open" data-field="tr">改转让</button>
+      <button class="btn small danger" data-action="batch-del">批量删除</button>
+      <button class="btn small" data-action="batch-cancel">取消选择</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:28px"><input type="checkbox" id="sel-all" title="全选当前列表"></th>
+          <th data-key="name" data-label="名称">名称</th>
+          <th data-key="category" data-label="类别">类别</th>
+          <th data-key="source" data-label="商品类型">商品类型</th>
+          <th data-key="shop" data-label="店铺">店铺</th>
+          <th data-key="artist" data-label="画师/美工">画师/美工</th>
+          <th data-key="amount" data-label="金额">金额</th>
+          <th data-key="quantity" data-label="数量">数量</th>
+          <th>店铺积分</th>
+          <th>个人积分</th>
+          <th data-key="usage" data-label="使用次数">使用次数</th>
+          <th data-key="transferable" data-label="转让">转让</th>
+          <th data-key="date" data-label="日期">日期</th>
+          <th>操作</th>
+        </tr></thead>
+        <tbody id="list-body"></tbody>
+      </table>
+    </div>
+    <div class="hint" id="list-summary" style="margin-top:10px"></div>
+  </section>
+
+  <section id="tab-summary" hidden></section>
+  <section id="tab-rank" hidden></section>
+
+  <footer>数据保存在本机浏览器（localStorage），换设备或清浏览器数据会丢失，请用「设置 → 导出 JSON」定期备份。</footer>
+</main>
+
+<!-- 新增/编辑弹窗 -->
+<div class="mask" id="recordModal" hidden>
+  <div class="modal">
+    <h2 id="recordModalTitle">新增素材</h2>
+    <form id="recordForm" autocomplete="off">
+      <div class="grid2">
+        <label>素材名称 *
+          <input id="f-name" required placeholder="例如：晨曦 CG">
+        </label>
+        <label>类别 *
+          <select id="f-category"></select>
+        </label>
+        <label>单价（元）*
+          <input id="f-amount" type="number" min="0" step="0.01" required placeholder="0.00">
+        </label>
+        <label>店铺（选填）
+          <input id="f-shop" list="dl-shops" placeholder="例如：星河工坊">
+        </label>
+        <label>画师/美工（选填）
+          <input id="f-artist" list="dl-artists" placeholder="例如：小鹿">
+        </label>
+      </div>
+      <div class="hint" style="margin-top:8px">店铺和画师/美工至少填一个：只填店铺=只计店铺积分；只填画师/美工=只计个人积分；两个都填=双积分，倍数各算各的。</div>
+      <div style="margin-top:10px">
+        <button type="button" class="btn" id="moreBtn" data-action="toggle-more">展开更多选项 ▾</button>
+      </div>
+      <div id="formMore" hidden>
+        <div class="grid2" style="margin-top:12px">
+          <label>商品类型 *
+            <select id="f-source">
+              <option value="自用">自用</option>
+              <option value="赞待">赞待</option>
+              <option value="购买他人赞待">购买他人赞待</option>
+              <option value="众筹小车">众筹小车</option>
+            </select>
+          </label>
+          <label>购买数量
+            <input id="f-quantity" type="number" min="1" step="1" placeholder="默认 1">
+          </label>
+          <label>购买日期
+            <input id="f-date" type="date">
+          </label>
+          <label>使用次数（选填）
+            <input id="f-usage" type="number" min="1" step="1" placeholder="不填留空">
+          </label>
+          <label id="row-shopMult">店铺积分倍数
+            <select id="f-shopMultSel">
+              <option value="1">1 倍</option>
+              <option value="2">2 倍</option>
+              <option value="2.5">2.5 倍</option>
+              <option value="custom">自定义</option>
+            </select>
+          </label>
+          <label id="row-shopMultCustom">自定义店铺倍数
+            <input id="f-shopMultCustom" type="number" min="0" step="0.1" placeholder="例如 1.5">
+          </label>
+          <label id="row-personalMult">个人积分倍数（画师/美工）
+            <select id="f-personalMultSel">
+              <option value="1">1 倍</option>
+              <option value="2">2 倍</option>
+              <option value="2.5">2.5 倍</option>
+              <option value="custom">自定义</option>
+            </select>
+          </label>
+          <label id="row-personalMultCustom">自定义个人倍数
+            <input id="f-personalMultCustom" type="number" min="0" step="0.1" placeholder="例如 1.5">
+          </label>
+          <label>可转让
+            <select id="f-transferable">
+              <option value="yes">是</option>
+              <option value="no">否</option>
+            </select>
+          </label>
+        </div>
+        <div class="full">
+          <label>备注
+            <textarea id="f-note" rows="2" placeholder="例如：众筹结束后不可转让 / 赞待不计分"></textarea>
+          </label>
+        </div>
+      </div>
+      <div class="hint" id="pointsPreview"></div>
+      <div class="form-actions">
+        <button type="button" class="btn" data-action="close-modal" data-modal="recordModal">取消</button>
+        <button type="submit" class="btn primary">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 批量录入弹窗 -->
+<div class="mask" id="batchModal" hidden>
+  <div class="modal">
+    <h2>批量录入</h2>
+    <div id="batch-step1">
+      <div class="hint" style="margin-top:0">
+        每行一条素材，字段用 <b>|</b> 分隔（也支持 Tab 或逗号）。前 3 项必填：名称 | 类别 | 单价；第 4 项店铺、第 5 项画师/美工<b>至少填一个</b>；后面都是选填，不写就用默认值（<b>不会继承上一行</b>）。<br>
+        完整顺序：名称 | 类别 | 单价 | 店铺 | 画师/美工 | 数量 | 商品类型 | 店铺倍数 | 个人倍数 | 使用次数 | 可转让 | 日期 | 备注
+      </div>
+      <pre class="sample">女主立绘（夏装）|立绘|80||阿青
+晨曦CG|CG|120|星河工坊|小鹿|2|自用|2|2.5||是|2026-12-11|限时双倍店铺积分
+古风BGM|BGM|60||老周|1|购买他人赞待|1|1||否|2026-12-12|赞待不计分</pre>
+      <div class="full">
+        <label>粘贴内容
+          <textarea id="batch-text" rows="7" placeholder="把每行一条的素材文本粘贴到这里"></textarea>
+        </label>
+      </div>
+      <div class="hint">也可以直接上传表格文件（每行一条，第一行可以是表头：名称、类别、单价、店铺、画师/美工、数量……）：</div>
+      <div class="form-actions" style="justify-content:flex-start;margin-top:8px">
+        <button type="button" class="btn" data-action="batch-file">上传 Excel / CSV 文件</button>
+        <span class="muted small">支持 .xlsx / .csv；.xls 请另存为 .xlsx 或 .csv</span>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn" data-action="batch-grid">表格填写</button>
+        <button type="button" class="btn" data-action="close-modal" data-modal="batchModal">取消</button>
+        <button type="button" class="btn primary" data-action="batch-parse">解析并预览</button>
+      </div>
+    </div>
+    <div id="batch-step2" hidden>
+      <div class="hint" style="margin-top:0">检查下面解析出来的记录，可以直接改；确认无误后点「确认导入」。</div>
+      <div id="batch-preview" style="margin-top:10px"></div>
+      <div class="hint" id="batch-summary"></div>
+      <div class="form-actions">
+        <button type="button" class="btn" data-action="batch-back">返回</button>
+        <button type="button" class="btn primary" data-action="batch-confirm">确认导入</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 表格填写弹窗 -->
+<div class="mask" id="gridModal" hidden>
+  <div class="modal" style="max-width:1200px">
+    <h2>表格填写（批量）</h2>
+    <div class="hint" style="margin-top:0">直接在格子里填写，一行一条；<b>空行不会导入</b>。前 3 项必填（名称、类别、单价），店铺和画师/美工至少填一个；其余不填会走默认值。</div>
+    <div class="form-actions" style="justify-content:flex-start;margin-top:8px">
+      <button type="button" class="btn" data-action="grid-add" data-n="5">+ 添加 5 行</button>
+      <button type="button" class="btn" data-action="grid-add" data-n="10">+ 添加 10 行</button>
+      <button type="button" class="btn" data-action="grid-clear">清空表格</button>
+      <span class="muted small" id="grid-count"></span>
+    </div>
+    <div class="gf-wrap">
+      <table class="gf-table">
+        <thead><tr>
+          <th>#</th><th>名称*</th><th>类别*</th><th>单价*</th><th>店铺</th><th>画师/美工</th><th>数量</th><th>商品类型</th><th>店铺倍数</th><th>个人倍数</th><th>使用次数</th><th>可转让</th><th>日期</th><th>备注</th><th>操作</th>
+        </tr></thead>
+        <tbody id="grid-body"></tbody>
+      </table>
+    </div>
+    <div class="hint" id="grid-msg"></div>
+    <div class="form-actions">
+      <button type="button" class="btn" data-action="close-modal" data-modal="gridModal">关闭</button>
+      <button type="button" class="btn primary" data-action="grid-confirm">确认导入</button>
+    </div>
+  </div>
+</div>
+
+<!-- 手动积分调整弹窗 -->
+<div class="mask" id="adjustModal" hidden>
+  <div class="modal">
+    <h2>手动调整积分</h2>
+    <div class="grid2">
+      <label>调整对象
+        <select id="adj-kind">
+          <option value="shop">店铺</option>
+          <option value="person">画师/美工</option>
+        </select>
+      </label>
+      <label>名称
+        <input id="adj-name" list="dl-shops" placeholder="店铺名 / 画师/美工名">
+      </label>
+      <label>调整分值（可填负数）
+        <input id="adj-delta" type="number" step="0.01" placeholder="例如：50 或 -20">
+      </label>
+      <label>日期
+        <input id="adj-date" type="date">
+      </label>
+      <div class="span2">
+        <label>原因
+          <input id="adj-reason" placeholder="例如：店铺活动补录 / 满赠积分">
+        </label>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn primary" data-action="adj-add">添加调整</button>
+    </div>
+    <div class="hint">历史调整记录：</div>
+    <div id="adj-list"></div>
+    <div class="form-actions">
+      <button type="button" class="btn primary" data-action="close-modal" data-modal="adjustModal">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 回收站弹窗 -->
+<div class="mask" id="trashModal" hidden>
+  <div class="modal">
+    <h2>回收站</h2>
+    <div id="trash-body"></div>
+    <div class="form-actions">
+      <div class="left">
+        <button type="button" class="btn danger small" data-action="trash-empty">清空回收站</button>
+      </div>
+      <button type="button" class="btn primary" data-action="close-modal" data-modal="trashModal">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 卖家详情弹窗 -->
+<div class="mask" id="detailModal" hidden>
+  <div class="modal">
+    <h2 id="detailTitle">详情</h2>
+    <div id="detail-body"></div>
+    <div class="form-actions">
+      <button type="button" class="btn primary" data-action="close-modal" data-modal="detailModal">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 分类素材列表弹窗 -->
+<div class="mask" id="catModal" hidden>
+  <div class="modal">
+    <h2 id="catTitle">分类素材</h2>
+    <div id="cat-body"></div>
+    <div class="form-actions">
+      <button type="button" class="btn primary" data-action="close-modal" data-modal="catModal">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 卖家 VIP 设置弹窗 -->
+<div class="mask" id="vipModal" hidden>
+  <div class="modal">
+    <h2 id="vipModalTitle">VIP 设置</h2>
+    <div class="hint" style="margin-top:0">VIP 按<b>累计积分</b>划分等级（V1 / V2 / V3）。填 0 或留空表示该等级不启用。不单独设置则使用全局默认门槛。</div>
+    <div class="grid3" style="margin-top:12px">
+      <label>V1 门槛（积分）
+        <input id="v1-val" type="number" min="0" step="0.01">
+      </label>
+      <label>V2 门槛（积分）
+        <input id="v2-val" type="number" min="0" step="0.01">
+      </label>
+      <label>V3 门槛（积分）
+        <input id="v3-val" type="number" min="0" step="0.01">
+      </label>
+    </div>
+    <div class="hint" id="vipDefaultHint"></div>
+    <div class="form-actions">
+      <div class="left">
+        <button type="button" class="btn" data-action="vip-reset">恢复默认</button>
+      </div>
+      <button type="button" class="btn" data-action="close-modal" data-modal="vipModal">取消</button>
+      <button type="button" class="btn primary" data-action="vip-save">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 设置弹窗 -->
+<div class="mask" id="settingsModal" hidden>
+  <div class="modal">
+    <h2>设置与数据</h2>
+    <div class="grid2">
+      <label>积分比例（1 元 = ? 积分）
+        <input id="s-ratio" type="number" min="0" step="0.01">
+      </label>
+    </div>
+    <div class="hint">默认 VIP 档位门槛（按累计积分；单个卖家可在「卖家积分榜」里单独设置）：</div>
+    <div class="hint" style="margin-top:6px">店铺默认（V1 / V2 / V3）：</div>
+    <div class="grid3">
+      <label>V1 门槛 <input id="s-shop1" type="number" min="0" step="1"></label>
+      <label>V2 门槛 <input id="s-shop2" type="number" min="0" step="1"></label>
+      <label>V3 门槛 <input id="s-shop3" type="number" min="0" step="1"></label>
+    </div>
+    <div class="hint" style="margin-top:6px">画师/美工默认（V1 / V2 / V3）：</div>
+    <div class="grid3">
+      <label>V1 门槛 <input id="s-p1" type="number" min="0" step="1"></label>
+      <label>V2 门槛 <input id="s-p2" type="number" min="0" step="1"></label>
+      <label>V3 门槛 <input id="s-p3" type="number" min="0" step="1"></label>
+    </div>
+    <div class="hint">类别与清理：</div>
+    <div class="form-actions">
+      <div class="left">
+        <button type="button" class="btn" data-action="open-cat-manage">类别管理</button>
+        <button type="button" class="btn danger" data-action="clear-data">清空数据</button>
+      </div>
+      <button type="button" class="btn" data-action="close-modal" data-modal="settingsModal">关闭</button>
+      <button type="button" class="btn primary" data-action="save-settings">保存设置</button>
+    </div>
+  </div>
+</div>
+
+<!-- 数据弹窗 -->
+<div class="mask" id="dataModal" hidden>
+  <div class="modal" style="max-width:520px">
+    <h2>数据</h2>
+    <div class="hint" style="margin-top:0">JSON 用于备份和换设备恢复；素材表 / 积分汇总为 Excel / WPS 可直接打开的表格。</div>
+    <div class="form-actions" style="justify-content:flex-start;margin-top:12px">
+      <button type="button" class="btn" data-action="export">导出 JSON 备份</button>
+      <button type="button" class="btn" data-action="import">导入 JSON</button>
+      <button type="button" class="btn" data-action="export-assets">导出素材表</button>
+      <button type="button" class="btn" data-action="export-summary">导出积分汇总</button>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn" data-action="close-modal" data-modal="dataModal">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 批量选择弹窗 -->
+<div class="mask" id="batchPickModal" hidden>
+  <div class="modal" style="max-width:420px">
+    <h2 id="batchPickTitle">选择</h2>
+    <div id="batchPickList"></div>
+    <div class="form-actions">
+      <button type="button" class="btn" data-action="close-modal" data-modal="batchPickModal">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 类别管理弹窗 -->
+<div class="mask" id="catManageModal" hidden>
+  <div class="modal">
+    <h2>类别管理</h2>
+    <div class="hint" style="margin-top:0">类别顺序会影响表单、筛选、批量操作和分类汇总的排列。名称最多 12 个字，不能重名；删除类别时该类下不能还有素材（含回收站）。</div>
+    <div class="form-actions" style="justify-content:flex-start;margin-top:10px">
+      <input id="new-cat-name" placeholder="新类别名称（最多 12 字）" style="flex:1;min-width:140px;padding:8px 10px;border-radius:8px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--text);font-size:13px;font-family:inherit">
+      <button type="button" class="btn primary" data-action="cat-add">添加类别</button>
+      <button type="button" class="btn" data-action="cat-close">关闭</button>
+    </div>
+    <div class="hint" id="cat-err" style="color:var(--danger);display:none;margin-top:6px"></div>
+    <div id="cat-manage-list" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<!-- 导入预览弹窗 -->
+<div class="mask" id="importPreviewModal" hidden>
+  <div class="modal">
+    <h2>导入预览</h2>
+    <div id="import-preview-body"></div>
+    <div class="form-actions">
+      <button type="button" class="btn" data-action="import-cancel">取消</button>
+      <button type="button" class="btn primary" data-action="import-confirm">确认导入</button>
+    </div>
+  </div>
+</div>
+
+<datalist id="dl-artists"></datalist>
+<datalist id="dl-shops"></datalist>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<input type="file" id="batchFile" accept=".csv,.xlsx" hidden>
+<button class="btn primary fab-add" data-action="open-add">＋ 新增素材</button>
+<button class="to-top" id="toTop" data-action="back-top" hidden>↑ 顶部</button>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var LS_KEY = 'wenyou_assets_v2';
+  var THEME_KEY = 'wenyou_theme';
+  var DEFAULT_CATS = [
+    { name: '立绘', color: '#C99A9A' },
+    { name: 'CG', color: '#A99BC1' },
+    { name: '打光', color: '#D4B483' },
+    { name: '空镜', color: '#8FA9B8' },
+    { name: 'BGM', color: '#9BB09B' },
+    { name: 'UI', color: '#A8B4C9' },
+    { name: '地图', color: '#C4B7A6' },
+    { name: '剧本', color: '#B7A6B0' }
+  ];
+  var PALETTE = ['#9BB09B', '#C4B7A6', '#A8B4C9', '#B7A6B0', '#C99A9A', '#A99BC1', '#D4B483', '#8FA9B8', '#C9A98C', '#8FA6A3', '#9C8AA0', '#B8A38C'];
+  var CAT_MAX_LEN = 12;
+  var DEFAULT_SETTINGS = { ratio: 1, shopVip: [500, 1000, 2000], personalVip: [100, 300, 500] };
+
+  var state = loadState();
+  var editingId = null;
+  var selectedSeller = null;
+  var pendingImport = null;
+  var selectedSet = new Set();
+  var sortKey = 'date', sortDir = 'desc';
+  var vipEdit = null;
+  var currentTab = 'list';
+  var moreOpen = false;
+
+  function $(id){ return document.getElementById(id); }
+  function deepCopy(o){ return JSON.parse(JSON.stringify(o)); }
+  function round2(n){ return Math.round((+n || 0) * 100) / 100; }
+  function fmt(n){
+    n = +n || 0;
+    return n.toLocaleString('zh-CN', { maximumFractionDigits: 2 });
+  }
+  function genId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function today(){
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function toast(msg){
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+  }
+  function openModal(id){ $(id).hidden = false; }
+  function closeModal(id){ $(id).hidden = true; }
+
+  function applyTheme(theme){
+    var t = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+    var b = $('themeBtn');
+    if(b) b.textContent = t === 'dark' ? '浅色' : '暗色';
+    try{ localStorage.setItem(THEME_KEY, t); }catch(e){}
+  }
+  function initTheme(){
+    var t = 'light';
+    try{ t = localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; }catch(e){}
+    applyTheme(t);
+  }
+
+  function qtyOf(r){
+    var q = parseInt(r && r.quantity, 10);
+    return (q >= 1) ? q : 1;
+  }
+  function totalPrice(r){
+    return round2((+r.amount || 0) * qtyOf(r));
+  }
+  function priceText(r){
+    var q = qtyOf(r);
+    if(q > 1) return '¥' + fmt(r.amount) + '×' + q + '（' + fmt(totalPrice(r)) + '）';
+    return '¥' + fmt(r.amount);
+  }
+
+  function normalizeStoredRecord(r){
+    var shop, artist;
+    if(r.shop != null || r.artist != null){
+      shop = String(r.shop || '').trim();
+      artist = String(r.artist || '').trim();
+    }else{
+      var st = r.sellerType || '';
+      var sn = String(r.sellerName || '').trim();
+      var sh = String(r.shopName || '').trim();
+      if(st === '店铺直售'){ shop = sn; artist = ''; }
+      else if(st === '驻店画师' || st === '驻店美工'){ shop = sh; artist = sn; }
+      else { shop = sh; artist = sn; }
+    }
+    var q = parseInt(r.quantity, 10);
+    var srcRaw = String(r.source || '').trim();
+    var chRaw = String(r.channel || '').trim();
+    var source = normGoodsTypeStrict(srcRaw) || '自用';
+    if(/他人/.test(chRaw) || (/赞待|赞代/.test(chRaw) && !/自己/.test(chRaw))) source = '购买他人赞待';
+    else if(!srcRaw && /赞待|赞助/.test(chRaw)) source = '赞待';
+    var trFlag = (r.transferable === true || r.transferable === 'yes' || r.transferable === '是' || r.transferable === 1 || r.transferable === '1' || r.transferable === '可转让');
+    var trMissing = (r.transferable == null || r.transferable === '');
+    var transferable = trMissing ? defaultTransferable(source) : trFlag;
+    var noteStr = String(r.note || '');
+    if(!noteStr.trim() && source === '众筹小车') noteStr = '众筹期间可转';
+    var dateStr = String(r.date || '').trim();
+    var normDate = normalizeDateStr(dateStr);
+    var shopMult = parseFloat(r.shopMult);
+    var personalMult = parseFloat(r.personalMult);
+    return {
+      id: r.id || genId(),
+      name: String(r.name || ''),
+      category: (function(){
+        var rc = String(r.category || '').trim();
+        var sc = String(r.subCategory || '').trim();
+        if(rc === '' || rc === '杂项') return sc || '杂项';
+        return rc;
+      })(),
+      source: source,
+      shop: shop,
+      artist: artist,
+      amount: +r.amount || 0,
+      quantity: (q >= 1) ? q : 1,
+      date: normDate || dateStr,
+      transferable: transferable,
+      shopMult: (isNaN(shopMult) || shopMult < 0) ? 1 : shopMult,
+      personalMult: (isNaN(personalMult) || personalMult < 0) ? 1 : personalMult,
+      usage: (function(){
+        var u = String(r.usage == null ? '' : r.usage).trim();
+        if(/^\d+$/.test(u) && parseInt(u, 10) >= 1) return String(parseInt(u, 10));
+        return '';
+      })(),
+      note: noteStr,
+      deleted: !!r.deleted,
+      deletedAt: String(r.deletedAt || '')
+    };
+  }
+
+  function normalizeVipRules(v){
+    var out = {};
+    if(!v || typeof v !== 'object') return out;
+    Object.keys(v).forEach(function(k){
+      var r = v[k];
+      if(r && Array.isArray(r.tiers)) out[k] = { tiers: r.tiers.map(function(x){ return +x || 0; }) };
+    });
+    return out;
+  }
+
+  function pickNewColor(used){
+    var usedSet = {};
+    (used || []).forEach(function(c){ usedSet[String(c).toLowerCase()] = 1; });
+    for(var i = 0; i < PALETTE.length; i++){
+      if(!usedSet[PALETTE[i].toLowerCase()]) return PALETTE[i];
+    }
+    return PALETTE[(used || []).length % PALETTE.length];
+  }
+  function normalizeCategories(arr){
+    var out = [];
+    var seen = {};
+    if(Array.isArray(arr)){
+      arr.forEach(function(c){
+        var name = String((c && c.name) || c || '').trim();
+        var color = (c && c.color) ? String(c.color) : '';
+        if(!name || seen[name.toLowerCase()]) return;
+        if(Array.from(name).length > CAT_MAX_LEN) name = Array.from(name).slice(0, CAT_MAX_LEN).join('');
+        seen[name.toLowerCase()] = 1;
+        out.push({ name: name, color: color || pickNewColor(out.map(function(x){ return x.color; })) });
+      });
+    }
+    if(!out.length) out = deepCopy(DEFAULT_CATS);
+    return out;
+  }
+  function ensureRecordCategories(recs){
+    var names = {};
+    state.categories.forEach(function(c){ names[c.name.toLowerCase()] = c.name; });
+    recs.forEach(function(r){
+      var rawName = String(r.category || '').trim() || '未分类';
+      var key = rawName.toLowerCase();
+      if(!names[key]){
+        var nm = rawName;
+        if(Array.from(nm).length > CAT_MAX_LEN) nm = Array.from(nm).slice(0, CAT_MAX_LEN).join('');
+        while(names[nm.toLowerCase()]) nm = nm + '2';
+        state.categories.push({ name: nm, color: pickNewColor(state.categories.map(function(c){ return c.color; })) });
+        names[nm.toLowerCase()] = nm;
+      }
+      r.category = names[key];
+    });
+  }
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(LS_KEY);
+      if(!raw){
+        state = { records: [], adjs: [], settings: deepCopy(DEFAULT_SETTINGS), vipRules: {}, categories: deepCopy(DEFAULT_CATS) };
+        return state;
+      }
+      var d = JSON.parse(raw);
+      var s = Object.assign({}, deepCopy(DEFAULT_SETTINGS), d.settings || {});
+      if(!Array.isArray(s.shopVip)) s.shopVip = [500, 1000, 2000];
+      if(!Array.isArray(s.personalVip)) s.personalVip = [100, 300, 500];
+      var recs = (Array.isArray(d.records) ? d.records : []).map(normalizeStoredRecord);
+      var adjs = (Array.isArray(d.adjs) ? d.adjs : []).map(function(a){
+        return { id: a.id || genId(), kind: a.kind === 'person' ? 'person' : 'shop', name: String(a.name || ''), delta: +a.delta || 0, reason: String(a.reason || ''), date: String(a.date || '') };
+      });
+      state = { records: recs, adjs: adjs, settings: s, vipRules: normalizeVipRules(d.vipRules), categories: normalizeCategories(d.categories) };
+      ensureRecordCategories(recs);
+      return state;
+    }catch(e){
+      return { records: [], adjs: [], settings: deepCopy(DEFAULT_SETTINGS), vipRules: {}, categories: deepCopy(DEFAULT_CATS) };
+    }
+  }
+
+  function saveState(){
+    try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+    catch(e){ toast('保存失败：浏览器本地存储不可用'); }
+  }
+
+  function activeRecords(){ return state.records.filter(function(r){ return !r.deleted; }); }
+
+  /* ---------- 类别 ---------- */
+  function catNames(){ return state.categories.map(function(c){ return c.name; }); }
+  function catColor(name){
+    for(var i = 0; i < state.categories.length; i++){ if(state.categories[i].name === name) return state.categories[i].color; }
+    return '#9BB09B';
+  }
+  function matchCategory(v){
+    var x = String(v == null ? '' : v).trim();
+    if(!x) return null;
+    for(var i = 0; i < state.categories.length; i++){
+      if(state.categories[i].name.toLowerCase() === x.toLowerCase()) return state.categories[i].name;
+    }
+    return null;
+  }
+  function populateCategorySelects(){
+    var names = catNames();
+    var q = $('q-category');
+    if(q){
+      var qv = q.value;
+      q.innerHTML = '<option value="">全部类别</option>' + names.map(function(n){ return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
+      q.value = names.indexOf(qv) !== -1 ? qv : '';
+    }
+    var f = $('f-category');
+    if(f){
+      var fv = f.value;
+      f.innerHTML = names.map(function(n){ return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('') + '<option value="__new__">＋ 新类别…</option>';
+      f.value = names.indexOf(fv) !== -1 ? fv : (names[0] || '');
+    }
+  }
+
+  /* ---------- 规则 ---------- */
+  function normGoodsTypeStrict(v){
+    v = String(v == null ? '' : v).trim();
+    if(!v) return '';
+    if(v === '自用' || v === '赞待' || v === '众筹小车') return v;
+    if(v === '购买他人赞待' || v === '购买他人的赞待' || /购买.{0,2}赞待|他人.{0,2}赞待/.test(v)) return '购买他人赞待';
+    if(v === '赞助') return '赞待';
+    if(v === '自购') return '自用';
+    return '';
+  }
+  function parseGoodsType(v, allowEmpty){
+    var t = normGoodsTypeStrict(v);
+    if(t) return t;
+    if(allowEmpty && String(v == null ? '' : v).trim() === '') return '自用';
+    return null;
+  }
+  function defaultTransferable(source){ return !(source === '购买他人赞待' || source === '众筹小车'); }
+  function countsForPoints(r){ return r.source !== '购买他人赞待'; }
+  function shopOf(r){ return String(r.shop || '').trim(); }
+  function artistOf(r){ return String(r.artist || '').trim(); }
+  function shopPoints(r){
+    if(!countsForPoints(r)) return 0;
+    if(!shopOf(r)) return 0;
+    var mult = (typeof r.shopMult === 'number' && r.shopMult >= 0) ? r.shopMult : 1;
+    return round2(totalPrice(r) * (+state.settings.ratio || 1) * mult);
+  }
+  function personalPoints(r){
+    if(!countsForPoints(r)) return 0;
+    if(!artistOf(r)) return 0;
+    var mult = (typeof r.personalMult === 'number' && r.personalMult >= 0) ? r.personalMult : 1;
+    return round2(totalPrice(r) * (+state.settings.ratio || 1) * mult);
+  }
+  function sellerKey(kind, name){ return kind + '::' + name; }
+  function getVipTiers(kind, name){
+    var rule = state.vipRules[sellerKey(kind, name)];
+    if(rule && Array.isArray(rule.tiers)) return rule.tiers;
+    return kind === 'shop' ? state.settings.shopVip : state.settings.personalVip;
+  }
+  function vipInfo(thresholds, value){
+    var ts = (thresholds || []).map(Number).filter(function(n){ return !isNaN(n) && n > 0; }).sort(function(a, b){ return a - b; });
+    var level = 0;
+    for(var i = 0; i < ts.length; i++){ if(value >= ts[i]) level = i + 1; else break; }
+    var next = level < ts.length ? ts[level] : null;
+    return { level: level, next: next, remain: next !== null ? Math.max(0, next - value) : null };
+  }
+  function vipLabel(kind, name, points){
+    var ts = getVipTiers(kind, name);
+    var v = vipInfo(ts, +points || 0);
+    var head = v.level > 0 ? ('V' + v.level) : '未入会';
+    var tail = v.next === null ? (v.level > 0 ? '已达最高档' : '暂无 VIP 门槛') : ('距 V' + (v.level + 1) + ' 还差 ' + fmt(v.remain) + ' 积分');
+    return { rank: head, tail: tail, raw: v, custom: !!state.vipRules[sellerKey(kind, name)] };
+  }
+
+  function buildAggregates(){
+    var shops = new Map(), persons = new Map();
+    activeRecords().forEach(function(r){
+      var sp = shopPoints(r), pp = personalPoints(r), tp = totalPrice(r);
+      var s = shopOf(r);
+      if(s){
+        if(!shops.has(s)) shops.set(s, { name: s, spend: 0, points: 0, items: [], adjs: [] });
+        var os = shops.get(s);
+        os.spend += tp; os.points += sp; os.items.push(r);
+      }
+      var a = artistOf(r);
+      if(a){
+        if(!persons.has(a)) persons.set(a, { name: a, spend: 0, points: 0, items: [], adjs: [] });
+        var op = persons.get(a);
+        op.spend += tp; op.points += pp; op.items.push(r);
+      }
+    });
+    state.adjs.forEach(function(a){
+      var map = a.kind === 'shop' ? shops : persons;
+      if(!map.has(a.name)) map.set(a.name, { name: a.name, spend: 0, points: 0, items: [], adjs: [] });
+      var o = map.get(a.name);
+      o.points += (+a.delta || 0);
+      o.adjs.push(a);
+    });
+    return { shops: shops, persons: persons };
+  }
+
+  function updateDatalists(){
+    var artists = {}, shops = {};
+    activeRecords().forEach(function(r){
+      if(artistOf(r)) artists[artistOf(r)] = 1;
+      if(shopOf(r)) shops[shopOf(r)] = 1;
+    });
+    state.adjs.forEach(function(a){ if(a.kind === 'shop') shops[a.name] = 1; else artists[a.name] = 1; });
+    Object.keys(state.vipRules).forEach(function(k){
+      var parts = k.split('::');
+      if(parts[0] === 'shop') shops[parts.slice(1).join('::')] = 1; else artists[parts.slice(1).join('::')] = 1;
+    });
+    $('dl-artists').innerHTML = Object.keys(artists).map(function(n){ return '<option value="' + esc(n) + '">'; }).join('');
+    $('dl-shops').innerHTML = Object.keys(shops).map(function(n){ return '<option value="' + esc(n) + '">'; }).join('');
+  }
+
+  /* ---------- 渲染：类别与文字 ---------- */
+  function catCell(r){
+    return '<span class="cat"><span class="dot" style="background:' + catColor(r.category) + '"></span>' + esc(r.category || '') + '</span>';
+  }
+  function goodsTypeText(r){
+    var t = r.source;
+    return (t === '自用' || t === '赞待' || t === '购买他人赞待' || t === '众筹小车') ? t : '自用';
+  }
+  function goodsTypeCell(r){
+    return goodsTypeText(r);
+  }
+  function sourceCell(r){ return goodsTypeCell(r); }
+  function transferLabel(r){
+    if(!r.transferable) return '不可转让';
+    if(r.source === '赞待') return '可赞待';
+    return '可转让';
+  }
+  function transferCell(r){
+    return transferLabel(r);
+  }
+  function shopCell(r){
+    var s = shopOf(r);
+    return s ? '<span class="link" data-action="view-shop" data-name="' + esc(s) + '">' + esc(s) + '</span>' : '<span class="muted">—</span>';
+  }
+  function artistCell(r){
+    var a = artistOf(r);
+    return a ? '<span class="link" data-action="view-person" data-name="' + esc(a) + '">' + esc(a) + '</span>' : '<span class="muted">—</span>';
+  }
+
+  /* ---------- 渲染：统计 ---------- */
+  function renderStats(){
+    var total = 0, scored = 0, recs = activeRecords();
+    recs.forEach(function(r){
+      var a = totalPrice(r);
+      total += a;
+      if(countsForPoints(r)) scored += a;
+    });
+    var h = '';
+    h += '<div class="stat"><div class="label">总支出</div><div class="value">¥' + fmt(total) + '</div></div>';
+    h += '<div class="stat"><div class="label">计分支出</div><div class="value">¥' + fmt(scored) + '</div></div>';
+    h += '<div class="stat"><div class="label">不计分支出</div><div class="value">¥' + fmt(total - scored) + '</div></div>';
+    h += '<div class="stat"><div class="label">素材总数（行数）</div><div class="value">' + recs.length + '</div></div>';
+    $('stats').innerHTML = h;
+  }
+
+  /* ---------- 渲染：列表 ---------- */
+  function sellerList(){
+    var shops = {}, artists = {};
+    activeRecords().forEach(function(r){
+      var s = shopOf(r), a = artistOf(r);
+      if(s) shops[s.toLowerCase()] = s;
+      if(a) artists[a.toLowerCase()] = a;
+    });
+    var out = [];
+    Object.keys(shops).sort().forEach(function(k){ out.push({ kind: 'shop', name: shops[k], type: '店铺' }); });
+    Object.keys(artists).sort().forEach(function(k){ out.push({ kind: 'person', name: artists[k], type: '画师/美工' }); });
+    return out;
+  }
+  function resolveSellerKeyword(kw){
+    var key = String(kw || '').trim().toLowerCase();
+    if(!key) return null;
+    var shops = {}, artists = {};
+    activeRecords().forEach(function(r){
+      var s = shopOf(r), a = artistOf(r);
+      if(s) shops[s.toLowerCase()] = s;
+      if(a) artists[a.toLowerCase()] = a;
+    });
+    var hasS = !!shops[key], hasA = !!artists[key];
+    if(hasS && hasA) return { ambiguous: true };
+    if(hasS) return { kind: 'shop', name: shops[key] };
+    if(hasA) return { kind: 'person', name: artists[key] };
+    return null;
+  }
+  function effectiveSeller(){
+    if(selectedSeller) return selectedSeller;
+    var res = resolveSellerKeyword($('q-keyword').value);
+    if(res && !res.ambiguous) return res;
+    return null;
+  }
+  function hideSuggest(){
+    var box = $('q-suggest');
+    if(box){ box.hidden = true; box.innerHTML = ''; }
+  }
+  function showSuggest(){
+    var box = $('q-suggest');
+    if(!box) return;
+    var kw = ($('q-keyword').value || '').trim().toLowerCase();
+    if(!kw){ hideSuggest(); return; }
+    var matches = sellerList().filter(function(x){ return x.name.toLowerCase().indexOf(kw) !== -1; });
+    if(!matches.length){ hideSuggest(); return; }
+    box.innerHTML = matches.slice(0, 30).map(function(x){
+      return '<button type="button" class="sug-item" data-sug-kind="' + x.kind + '" data-sug-name="' + esc(x.name) + '">' + esc(x.name) + '<span class="sug-type">（' + esc(x.type) + '）</span></button>';
+    }).join('');
+    box.hidden = false;
+  }
+  function getFilters(){
+    return {
+      keyword: ($('q-keyword').value || '').trim().toLowerCase(),
+      category: $('q-category').value,
+      source: $('q-source').value,
+      points: $('q-points').value,
+      transfer: $('q-transfer').value,
+      from: $('q-from').value,
+      to: $('q-to').value,
+      amin: $('q-amin').value,
+      amax: $('q-amax').value
+    };
+  }
+  function matchFilters(r, f){
+    var sel = effectiveSeller();
+    if(sel){
+      if(sel.kind === 'shop'){
+        if(shopOf(r).toLowerCase() !== sel.name.toLowerCase()) return false;
+      }else{
+        if(artistOf(r).toLowerCase() !== sel.name.toLowerCase()) return false;
+      }
+    }else if(f.keyword){
+      var hay = ((r.name || '') + ' ' + (r.shop || '') + ' ' + (r.artist || '')).toLowerCase();
+      if(hay.indexOf(f.keyword) === -1) return false;
+    }
+    if(f.category && r.category !== f.category) return false;
+    if(f.source && r.source !== f.source) return false;
+    if(f.points === 'yes' && !countsForPoints(r)) return false;
+    if(f.points === 'no' && countsForPoints(r)) return false;
+    if(f.transfer === 'yes' && transferLabel(r) !== '可转让') return false;
+    if(f.transfer === 'zandai' && transferLabel(r) !== '可赞待') return false;
+    if(f.transfer === 'no' && transferLabel(r) !== '不可转让') return false;
+    if(f.from && (!r.date || r.date < f.from)) return false;
+    if(f.to && (!r.date || r.date > f.to)) return false;
+    var amt = totalPrice(r);
+    if(f.amin !== '' && !isNaN(parseFloat(f.amin)) && amt < parseFloat(f.amin)) return false;
+    if(f.amax !== '' && !isNaN(parseFloat(f.amax)) && amt > parseFloat(f.amax)) return false;
+    return true;
+  }
+  function sortValue(r, key){
+    if(key === 'category'){
+      for(var ci = 0; ci < state.categories.length; ci++){ if(state.categories[ci].name === r.category) return ci; }
+      return 999;
+    }
+    if(key === 'amount') return totalPrice(r);
+    if(key === 'quantity') return qtyOf(r);
+    if(key === 'transferable') return r.transferable ? 1 : 0;
+    if(key === 'usage') return r.usage === '' ? -1 : parseInt(r.usage, 10);
+    if(key === 'source'){
+      var order = ['自用', '赞待', '购买他人赞待', '众筹小车'];
+      return Math.max(0, order.indexOf(goodsTypeText(r)));
+    }
+    if(key === 'shop') return shopOf(r);
+    if(key === 'artist') return artistOf(r);
+    if(key === 'date') return String(r.date || '');
+    return String(r[key] || '');
+  }
+  function sortList(list){
+    return list.slice().sort(function(a, b){
+      var va = sortValue(a, sortKey), vb = sortValue(b, sortKey);
+      var c;
+      if(typeof va === 'number' && typeof vb === 'number') c = va - vb;
+      else c = String(va).localeCompare(String(vb), 'zh-CN');
+      if(c === 0) c = String(a.date || '').localeCompare(String(b.date || ''));
+      return sortDir === 'asc' ? c : -c;
+    });
+  }
+  function updateSortHeaders(){
+    document.querySelectorAll('th[data-key]').forEach(function(th){
+      var base = th.getAttribute('data-label') || th.textContent;
+      th.textContent = base + (th.getAttribute('data-key') === sortKey ? (sortDir === 'asc' ? ' ▲' : ' ▼') : '');
+    });
+  }
+  function updateBatchBar(visibleIds){
+    var ids = visibleIds.filter(function(id){ return selectedSet.has(id); });
+    var bar = $('batch-bar');
+    if(ids.length === 0){ bar.hidden = true; $('sel-all').checked = false; setBatchLock(false); return; }
+    bar.hidden = false;
+    $('batch-count').textContent = ids.length;
+    $('sel-all').checked = (visibleIds.length > 0 && ids.length === visibleIds.length);
+    setBatchLock(true);
+  }
+  function visibleSortedList(){
+    var f = getFilters();
+    return sortList(activeRecords().filter(function(r){ return matchFilters(r, f); }));
+  }
+  function renderList(){
+    var list = visibleSortedList();
+    var listTotal = 0, listShopPts = 0, listPersonPts = 0;
+    list.forEach(function(r){ listTotal += totalPrice(r); listShopPts += shopPoints(r); listPersonPts += personalPoints(r); });
+    if($('list-summary')){
+      var summaryText = '共 ' + list.length + ' 条 · 总支出 ¥' + fmt(listTotal);
+      var selNow = effectiveSeller();
+      if(selNow){
+        if(selNow.kind === 'shop') summaryText += ' · 店铺积分合计 ' + fmt(listShopPts);
+        else summaryText += ' · 个人积分合计 ' + fmt(listPersonPts);
+      }
+      $('list-summary').textContent = summaryText;
+    }
+    var body = $('list-body');
+    var visibleIds = list.map(function(r){ return r.id; });
+    if(list.length === 0){
+      body.innerHTML = '<tr><td colspan="14"><div class="empty">' +
+        (activeRecords().length === 0 ? '还没有素材记录，点右上角的「+ 新增素材」或「批量录入」' : '没有符合条件的记录 <button class="btn small" data-action="reset-filters">重置筛选</button>') +
+        '</div></td></tr>';
+      updateSortHeaders();
+      updateBatchBar(visibleIds);
+      return;
+    }
+    var rows = list.map(function(r){
+      var sp = countsForPoints(r) ? ('+' + fmt(shopPoints(r))) : '—';
+      var pp = countsForPoints(r) ? ('+' + fmt(personalPoints(r))) : '—';
+      var noteHtml = r.note ? '<div class="muted small">' + esc(r.note) + '</div>' : '';
+      var sel = selectedSet.has(r.id) ? 'selected' : '';
+      return '<tr class="' + sel + '" data-row-id="' + esc(r.id) + '">' +
+        '<td><input type="checkbox" data-sel="' + esc(r.id) + '"' + (selectedSet.has(r.id) ? ' checked' : '') + '</td>' +
+        '<td><b>' + esc(r.name) + '</b>' + noteHtml + '</td>' +
+        '<td>' + catCell(r) + '</td>' +
+        '<td>' + esc(goodsTypeCell(r)) + '</td>' +
+        '<td>' + shopCell(r) + '</td>' +
+        '<td>' + artistCell(r) + '</td>' +
+        '<td>' + esc(priceText(r)) + '</td>' +
+        '<td>' + qtyOf(r) + '</td>' +
+        '<td>' + sp + '</td>' +
+        '<td>' + pp + '</td>' +
+        '<td><input type="number" class="usage-input" min="1" step="1" data-usage-id="' + esc(r.id) + '" value="' + esc(r.usage || '') + '"></td>' +
+        '<td>' + esc(transferCell(r)) + '</td>' +
+        '<td>' + esc(r.date || '') + '</td>' +
+        '<td><button class="btn small" data-action="edit" data-id="' + esc(r.id) + '">编辑</button> ' +
+        '<button class="btn small danger" data-action="del" data-id="' + esc(r.id) + '">删除</button></td>' +
+        '</tr>';
+    }).join('');
+    body.innerHTML = rows;
+    updateSortHeaders();
+    updateBatchBar(visibleIds);
+  }
+
+  /* ---------- 渲染：分类汇总 ---------- */
+  function renderSummary(){
+    var recs = activeRecords();
+    var h = '<div class="hint" style="margin:0 0 10px">点击任意类别卡片，查看该类别下购买过的全部素材。</div><div class="sum-grid">';
+    state.categories.forEach(function(c){
+      var cname = c.name;
+      var list = recs.filter(function(r){ return r.category === cname; });
+      var total = 0;
+      list.forEach(function(r){ total += totalPrice(r); });
+      h += '<div class="sum-item" data-action="view-cat" data-cat="' + esc(cname) + '" style="border-top-color:' + c.color + '">' +
+        '<div class="t"><span class="cat"><span class="dot" style="background:' + c.color + '"></span>' + esc(cname) + '</span></div>' +
+        '<div>记录数：<b>' + list.length + '</b> 条</div>' +
+        '<div>金额：<b>¥' + fmt(total) + '</b></div></div>';
+    });
+    h += '</div>';
+    $('tab-summary').innerHTML = h;
+  }
+
+  /* ---------- 分类素材列表弹窗 ---------- */
+  function openCategory(cat){
+    var list = activeRecords().filter(function(r){ return r.category === cat; }).sort(function(a, b){
+      return String(b.date || '').localeCompare(String(a.date || ''));
+    });
+    $('catTitle').textContent = cat + ' 素材（' + list.length + ' 条）';
+    var body = $('cat-body');
+    if(!list.length){ body.innerHTML = '<div class="empty">这个类别下还没有素材</div>'; openModal('catModal'); return; }
+    var total = 0;
+    list.forEach(function(r){ total += totalPrice(r); });
+    var h = '<div class="hint" style="margin-top:0">合计：' + list.length + ' 条记录 · 总价 ¥' + fmt(total) + '</div>';
+    list.forEach(function(r){
+      var meta = [];
+      var s = shopOf(r), a = artistOf(r);
+      if(s) meta.push('店铺：' + esc(s));
+      if(a) meta.push('画师/美工：' + esc(a));
+      meta.push('价格 ' + esc(priceText(r)));
+      if(shopOf(r)) meta.push('店铺积分 +' + fmt(shopPoints(r)));
+      if(artistOf(r)) meta.push('个人积分 +' + fmt(personalPoints(r)));
+      if(!countsForPoints(r)) meta.push('不计分');
+      if(r.usage) meta.push('使用次数：' + esc(r.usage));
+      meta.push(transferLabel(r));
+      if(r.date) meta.push(esc(r.date));
+      if(r.note) meta.push('备注：' + esc(r.note));
+      h += '<div class="item"><div><b>' + esc(r.name) + '</b> ' + catCell(r) + ' <span class="muted small">' + esc(sourceCell(r)) + '</span></div>' +
+        '<div class="item-meta">' + meta.join(' · ') + '</div></div>';
+    });
+    body.innerHTML = h;
+    openModal('catModal');
+  }
+
+  /* ---------- 渲染：卖家积分榜 ---------- */
+  function rankRowHtml(kind, name, agg){
+    var vip = vipLabel(kind, name, agg.points);
+    return '<div class="rank-row">' +
+      '<div><span class="rank-name link" data-action="view-' + kind + '" data-name="' + esc(name) + '">' + esc(name) + '</span>' +
+      ' <span class="muted">' + esc(vip.rank) + (vip.custom ? '（自定义）' : '') + '</span></div>' +
+      '<div class="rank-right"><span class="muted">累计消费 ¥' + fmt(agg.spend) + ' · 积分 ' + fmt(agg.points) + ' · ' + esc(vip.tail) + '</span>' +
+      '<button class="btn small" data-action="open-vip" data-kind="' + kind + '" data-name="' + esc(name) + '">VIP 设置</button></div>' +
+      '</div>';
+  }
+  function renderRank(){
+    var ag = buildAggregates();
+    var shopArr = Array.from(ag.shops.values()).sort(function(a, b){ return b.points - a.points || b.spend - a.spend; });
+    var personArr = Array.from(ag.persons.values()).sort(function(a, b){ return b.points - a.points || b.spend - a.spend; });
+    var h = '';
+    h += '<div class="card"><h3>店铺榜</h3>' +
+      (shopArr.length ? shopArr.map(function(x){ return rankRowHtml('shop', x.name, x); }).join('') : '<div class="muted">暂无店铺数据</div>') + '</div>';
+    h += '<div class="card"><h3>画师/美工榜</h3>' +
+      (personArr.length ? personArr.map(function(x){ return rankRowHtml('person', x.name, x); }).join('') : '<div class="muted">暂无画师/美工数据</div>') + '</div>';
+    $('tab-rank').innerHTML = h;
+  }
+
+  function renderTrashCount(){
+    var n = state.records.filter(function(r){ return r.deleted; }).length;
+    $('trash-count').textContent = n > 0 ? '(' + n + ')' : '';
+  }
+  function renderAll(){
+    populateCategorySelects();
+    updateDatalists();
+    renderStats();
+    renderList();
+    renderSummary();
+    renderRank();
+    renderTrashCount();
+    updateToTop();
+  }
+
+
+  /* ---------- 卖家详情 ---------- */
+  function detailItemHtml(r, kind){
+    var pts = kind === 'shop' ? shopPoints(r) : personalPoints(r);
+    var meta = [];
+    if(r.date) meta.push(esc(r.date));
+    meta.push(esc(priceText(r)));
+    meta.push((kind === 'shop' ? '店铺' : '个人') + '积分 +' + fmt(pts));
+    if(!countsForPoints(r)) meta.push('不计分');
+    if(r.usage) meta.push('使用次数：' + esc(r.usage));
+    meta.push(transferLabel(r));
+    return '<div class="item"><div><b>' + esc(r.name) + '</b> ' + catCell(r) + '</div>' +
+      '<div class="item-meta">' + meta.join(' · ') + '</div></div>';
+  }
+  function openDetail(kind, name){
+    var ag = buildAggregates();
+    var map = kind === 'shop' ? ag.shops : ag.persons;
+    var agg = map.get(name);
+    var title = $('detailTitle');
+    var body = $('detail-body');
+    if(!agg){
+      title.textContent = name;
+      body.innerHTML = '<div class="empty">没有找到与「' + esc(name) + '」相关的记录</div>';
+      openModal('detailModal');
+      return;
+    }
+    var vip = vipLabel(kind, name, agg.points);
+    title.innerHTML = (kind === 'shop' ? '店铺：' : '画师/美工：') + esc(name) + ' <span class="muted">' + esc(vip.rank) + (vip.custom ? '（自定义）' : '') + '</span>';
+    var h = '<div class="detail-stats">' +
+      '<div class="detail-stat"><div class="label">累计消费</div><div class="value">¥' + fmt(agg.spend) + '</div></div>' +
+      '<div class="detail-stat"><div class="label">' + (kind === 'shop' ? '店铺积分' : '个人积分') + '</div><div class="value">' + fmt(agg.points) + '</div></div>' +
+      '<div class="detail-stat"><div class="label">VIP 等级（按累计积分）</div><div class="value">' + esc(vip.rank) + '</div></div>' +
+      '<div class="detail-stat"><div class="label">升级进度</div><div class="value" style="font-size:13px">' + esc(vip.tail) + '</div></div>' +
+      '</div>' +
+      '<div style="margin-bottom:10px"><button class="btn small" data-action="open-vip" data-kind="' + kind + '" data-name="' + esc(name) + '">设置该卖家 VIP 门槛</button></div>';
+    if(kind === 'person'){
+      var shopNames = [];
+      agg.items.forEach(function(r){
+        var s = shopOf(r);
+        if(s && shopNames.indexOf(s) === -1) shopNames.push(s);
+      });
+      if(shopNames.length){
+        h += '<div class="hint" style="margin:0 0 4px">所属店铺积分：</div><div class="detail-shops">';
+        shopNames.forEach(function(sn){
+          var sa = ag.shops.get(sn);
+          h += '<div class="shop-card" data-action="view-shop" data-name="' + esc(sn) + '">' +
+            '<b>' + esc(sn) + '</b><div class="muted small">消费 ¥' + fmt(sa ? sa.spend : 0) + ' · 积分 ' + fmt(sa ? sa.points : 0) + '</div></div>';
+        });
+        h += '</div>';
+      }
+    }
+    if(agg.adjs && agg.adjs.length){
+      h += '<div class="hint" style="margin:8px 0 2px">手动调整积分：</div>';
+      agg.adjs.slice().sort(function(a, b){ return String(b.date || '').localeCompare(String(a.date || '')); }).forEach(function(a){
+        var sign = (+a.delta || 0) >= 0 ? '+' : '';
+        h += '<div class="item"><div><b>' + sign + fmt(a.delta) + '</b> 积分 ' + (a.reason ? '<span class="muted">（' + esc(a.reason) + '）</span>' : '') + '</div>' +
+          '<div class="item-meta">' + esc(a.date || '') + '</div></div>';
+      });
+    }
+    var items = agg.items.slice().sort(function(a, b){ return String(b.date || '').localeCompare(String(a.date || '')); });
+    h += '<div class="hint" style="margin:8px 0 2px">相关素材（' + items.length + ' 件）：</div>';
+    h += items.length ? items.map(function(r){ return detailItemHtml(r, kind); }).join('') : '<div class="muted">无</div>';
+    body.innerHTML = h;
+    openModal('detailModal');
+  }
+
+  /* ---------- 卖家 VIP 设置 ---------- */
+  function openVipModal(kind, name){
+    vipEdit = { kind: kind, name: name };
+    var def = kind === 'shop' ? state.settings.shopVip : state.settings.personalVip;
+    var tiers = getVipTiers(kind, name);
+    $('vipModalTitle').textContent = 'VIP 设置：' + (kind === 'shop' ? '店铺「' : '画师/美工「') + name + '」';
+    $('v1-val').value = tiers[0] != null ? tiers[0] : '';
+    $('v2-val').value = tiers[1] != null ? tiers[1] : '';
+    $('v3-val').value = tiers[2] != null ? tiers[2] : '';
+    $('vipDefaultHint').textContent = '当前全局默认门槛：V1=' + fmt(def[0] || 0) + '、V2=' + fmt(def[1] || 0) + '、V3=' + fmt(def[2] || 0) + ' 积分（' + (kind === 'shop' ? '店铺默认' : '画师/美工默认') + '）。';
+    openModal('vipModal');
+  }
+  function saveVipModal(){
+    if(!vipEdit) return;
+    var vals = [$('v1-val').value, $('v2-val').value, $('v3-val').value].map(function(v){
+      if(String(v).trim() === '') return 0;
+      var n = parseFloat(v);
+      return (isNaN(n) || n < 0) ? 0 : n;
+    });
+    var nonZero = vals.filter(function(n){ return n > 0; });
+    for(var i = 1; i < vals.length; i++){
+      if(vals[i] > 0 && vals[i - 1] > 0 && vals[i] <= vals[i - 1]){ toast('门槛要从低到高填写（V1 < V2 < V3）'); return; }
+    }
+    var key = sellerKey(vipEdit.kind, vipEdit.name);
+    if(!nonZero.length) delete state.vipRules[key];
+    else state.vipRules[key] = { tiers: vals };
+    saveState(); renderAll(); closeModal('vipModal');
+    toast('VIP 门槛已保存');
+  }
+  function resetVipModal(){
+    if(!vipEdit) return;
+    delete state.vipRules[sellerKey(vipEdit.kind, vipEdit.name)];
+    saveState(); renderAll(); closeModal('vipModal');
+    toast('已恢复默认门槛');
+  }
+
+  /* ---------- 弹窗 & 单条表单 ---------- */
+  function setMore(open){
+    moreOpen = !!open;
+    $('formMore').hidden = !moreOpen;
+    $('moreBtn').textContent = moreOpen ? '收起更多选项 ▴' : '展开更多选项 ▾';
+  }
+  function setMult(selId, customId, val){
+    var sel = $(selId), custom = $(customId);
+    val = Number(val);
+    if(isNaN(val) || val < 0) val = 1;
+    if(val === 1 || val === 2 || val === 2.5){ sel.value = String(val); custom.value = ''; }
+    else { sel.value = 'custom'; custom.value = val; }
+  }
+  function getMult(selId, customId){
+    var sel = $(selId);
+    if(sel.value === 'custom'){
+      var v = parseFloat($(customId).value);
+      return (isNaN(v) || v < 0) ? 1 : v;
+    }
+    var n = parseFloat(sel.value);
+    return isNaN(n) ? 1 : n;
+  }
+  function fillRecordForm(r){
+    $('f-name').value = r ? (r.name || '') : '';
+    populateCategorySelects();
+    $('f-category').value = r && catNames().indexOf(r.category) !== -1 ? r.category : (catNames()[0] || '');
+    window.__lastCat = $('f-category').value;
+    $('f-source').value = r ? goodsTypeText(r) : '自用';
+    $('f-shop').value = r ? (r.shop || '') : '';
+    $('f-artist').value = r ? (r.artist || '') : '';
+    $('f-amount').value = r && r.amount !== '' && r.amount != null ? r.amount : '';
+    $('f-quantity').value = r ? qtyOf(r) : 1;
+    $('f-date').value = r && r.date ? r.date : today();
+    setMult('f-shopMultSel', 'f-shopMultCustom', r ? r.shopMult : 1);
+    setMult('f-personalMultSel', 'f-personalMultCustom', r ? r.personalMult : 1);
+    $('f-usage').value = r ? (r.usage || '') : '';
+    $('f-transferable').value = (r && r.transferable === false) ? 'no' : 'yes';
+    $('f-note').value = r ? (r.note || '') : '';
+  }
+  function openRecordModal(id){
+    editingId = id || null;
+    var r = null;
+    if(id){
+      for(var i = 0; i < state.records.length; i++){ if(state.records[i].id === id){ r = state.records[i]; break; } }
+    }
+    fillRecordForm(r);
+    $('recordModalTitle').textContent = id ? '编辑素材' : '新增素材';
+    setMore(!!id);
+    syncForm();
+    openModal('recordModal');
+  }
+  function syncForm(){
+    var source = $('f-source').value;
+    var transferable = $('f-transferable');
+    var hasS = !!$('f-shop').value.trim();
+    var hasA = !!$('f-artist').value.trim();
+    transferable.disabled = false;
+    $('row-shopMult').hidden = !hasS;
+    $('row-shopMultCustom').hidden = !(hasS && $('f-shopMultSel').value === 'custom');
+    $('row-personalMult').hidden = !hasA;
+    $('row-personalMultCustom').hidden = !(hasA && $('f-personalMultSel').value === 'custom');
+    updatePreview();
+  }
+  function updatePreview(){
+    var source = $('f-source').value;
+    var amount = parseFloat($('f-amount').value);
+    if(isNaN(amount) || amount < 0) amount = 0;
+    var qty = parseInt($('f-quantity').value, 10);
+    if(!(qty >= 1)) qty = 1;
+    var total = round2(amount * qty);
+    var ratio = +state.settings.ratio || 1;
+    var counts = (source !== '购买他人赞待');
+    var el = $('pointsPreview');
+    var shopName = $('f-shop').value.trim();
+    var artistName = $('f-artist').value.trim();
+    if(!shopName && !artistName){
+      el.textContent = '还没有填写店铺或画师/美工：两者至少填一个；金额合计 ¥' + fmt(total) + '。';
+      return;
+    }
+    if(!counts){
+      el.textContent = '本条记录：不计积分且默认不可转让（购买他人赞待，可手动改），仍会计入总支出和累计消费。';
+      return;
+    }
+    var sm = getMult('f-shopMultSel', 'f-shopMultCustom');
+    var pm = getMult('f-personalMultSel', 'f-personalMultCustom');
+    var parts = [];
+    if(qty > 1) parts.push('数量 ' + qty + '，总价 ¥' + fmt(total) + '，积分按总价算');
+    if(shopName) parts.push('店铺 ' + shopName + ' +' + fmt(round2(total * ratio * sm)) + ' 积分（×' + sm + '）');
+    if(artistName) parts.push('画师/美工 ' + artistName + ' +' + fmt(round2(total * ratio * pm)) + ' 积分（×' + pm + '）');
+    el.textContent = '预计积分：' + parts.join('；');
+  }
+  function handleSubmit(e){
+    e.preventDefault();
+    var name = $('f-name').value.trim();
+    var shopName = $('f-shop').value.trim();
+    var artistName = $('f-artist').value.trim();
+    var amount = parseFloat($('f-amount').value);
+    if(!name){ toast('请填写素材名称'); return; }
+    if(!shopName && !artistName){ toast('店铺和画师/美工至少填一个'); return; }
+    if(isNaN(amount) || amount < 0){ toast('单价要填大于等于 0 的数字'); return; }
+    var qty = parseInt($('f-quantity').value, 10);
+    if(!(qty >= 1)) qty = 1;
+    var source = $('f-source').value;
+    var transferable = ($('f-transferable').value === 'yes');
+    var category = $('f-category').value;
+    var usageRaw = $('f-usage').value.trim();
+    if(usageRaw !== '' && (!/^\d+$/.test(usageRaw) || parseInt(usageRaw, 10) < 1)){ toast('使用次数要填 ≥1 的整数，不填留空'); return; }
+    var rec = normalizeStoredRecord({
+      id: editingId || genId(),
+      name: name,
+      category: category,
+      source: source,
+      shop: shopName,
+      artist: artistName,
+      amount: round2(amount),
+      quantity: qty,
+      date: $('f-date').value || today(),
+      transferable: transferable,
+      shopMult: getMult('f-shopMultSel', 'f-shopMultCustom'),
+      personalMult: getMult('f-personalMultSel', 'f-personalMultCustom'),
+      usage: usageRaw,
+      note: $('f-note').value.trim()
+    });
+    if(editingId){
+      for(var i = 0; i < state.records.length; i++){ if(state.records[i].id === editingId){ state.records[i] = rec; break; } }
+      toast('已更新');
+    }else{
+      state.records.push(rec);
+      toast('已添加');
+    }
+    saveState();
+    closeModal('recordModal');
+    editingId = null;
+    renderAll();
+  }
+
+  /* ---------- 回收站 ---------- */
+  function moveToTrash(id){
+    var r = null;
+    for(var i = 0; i < state.records.length; i++){ if(state.records[i].id === id){ r = state.records[i]; break; } }
+    if(!r) return;
+    if(!confirm('确定删除「' + r.name + '」吗？删除后积分自动回退，记录会进回收站。')) return;
+    r.deleted = true;
+    r.deletedAt = new Date().toISOString();
+    selectedSet.delete(id);
+    saveState(); renderAll();
+    toast('已移入回收站，积分已回退');
+  }
+  function renderTrash(){
+    var list = state.records.filter(function(r){ return r.deleted; }).sort(function(a, b){ return String(b.deletedAt || '').localeCompare(String(a.deletedAt || '')); });
+    if(!list.length){ $('trash-body').innerHTML = '<div class="empty">回收站是空的</div>'; return; }
+    $('trash-body').innerHTML = list.map(function(r){
+      var who = [shopOf(r), artistOf(r)].filter(Boolean).join(' / ');
+      return '<div class="list-item"><div><b>' + esc(r.name) + '</b> <span class="muted small">' + esc(r.category) + ' · ' + esc(priceText(r)) + (who ? ' · ' + esc(who) : '') + '</span></div>' +
+        '<div><button class="btn small" data-action="trash-restore" data-id="' + esc(r.id) + '">恢复</button> ' +
+        '<button class="btn small danger" data-action="trash-purge" data-id="' + esc(r.id) + '">彻底删除</button></div></div>';
+    }).join('');
+  }
+  function openTrash(){ renderTrash(); openModal('trashModal'); }
+  function restoreTrash(id){
+    var r = null;
+    for(var i = 0; i < state.records.length; i++){ if(state.records[i].id === id){ r = state.records[i]; break; } }
+    if(!r) return;
+    r.deleted = false; r.deletedAt = '';
+    saveState(); renderAll(); renderTrash();
+    toast('已恢复，积分已加回');
+  }
+  function purgeTrash(id){
+    var idx = -1;
+    for(var i = 0; i < state.records.length; i++){ if(state.records[i].id === id){ idx = i; break; } }
+    if(idx === -1) return;
+    if(!confirm('彻底删除后不可恢复，确定吗？')) return;
+    state.records.splice(idx, 1);
+    saveState(); renderAll(); renderTrash();
+    toast('已彻底删除');
+  }
+  function emptyTrash(){
+    var n = state.records.filter(function(r){ return r.deleted; }).length;
+    if(!n){ toast('回收站已经是空的'); return; }
+    if(!confirm('确定清空回收站的 ' + n + ' 条记录吗？不可恢复。')) return;
+    state.records = state.records.filter(function(r){ return !r.deleted; });
+    saveState(); renderAll(); renderTrash();
+    toast('回收站已清空');
+  }
+
+  /* ---------- 批量操作 ---------- */
+  function selectedActiveIds(){
+    var avail = {};
+    activeRecords().forEach(function(r){ avail[r.id] = 1; });
+    return Array.from(selectedSet).filter(function(id){ return avail[id]; });
+  }
+  function batchLocked(){ return selectedActiveIds().length > 0; }
+  function setBatchLock(on){
+    ['q-keyword', 'q-category', 'q-source', 'q-points', 'q-transfer', 'q-from', 'q-to', 'q-amin', 'q-amax'].forEach(function(id){
+      var el = $(id); if(el) el.disabled = on;
+    });
+    document.querySelectorAll('.usage-input').forEach(function(el){ el.disabled = on; });
+    document.body.classList.toggle('batch-locked', on);
+    if(on) hideSuggest();
+  }
+  function openBatchPick(field){
+    var title = '', list = [];
+    if(field === 'cat'){ title = '改类别'; list = catNames().map(function(n){ return { v: n, l: n }; }); }
+    else if(field === 'src'){ title = '改类型'; list = ['自用', '赞待', '购买他人赞待', '众筹小车'].map(function(n){ return { v: n, l: n }; }); }
+    else { title = '改转让'; list = [{ v: 'yes', l: '可转让' }, { v: 'no', l: '不可转让' }]; }
+    $('batchPickTitle').textContent = '批量' + title + '（已选 ' + selectedActiveIds().length + ' 条）';
+    $('batchPickList').innerHTML = list.map(function(o){
+      return '<button type="button" class="btn" style="display:block;width:100%;margin-bottom:8px;text-align:left" data-action="batch-pick" data-field="' + field + '" data-val="' + esc(o.v) + '">' + esc(o.l) + '</button>';
+    }).join('');
+    openModal('batchPickModal');
+  }
+  function batchApply(fn, msg){
+    var ids = selectedActiveIds();
+    if(!ids.length){ toast('请先勾选记录'); return; }
+    ids.forEach(function(id){
+      for(var i = 0; i < state.records.length; i++){ if(state.records[i].id === id){ fn(state.records[i]); break; } }
+    });
+    selectedSet.clear();
+    saveState(); renderAll();
+    toast(msg + '（' + ids.length + ' 条）');
+  }
+
+  /* ---------- 积分手动调整 ---------- */
+  function openAdjust(){
+    if(!$('adj-date').value) $('adj-date').value = today();
+    renderAdjList();
+    openModal('adjustModal');
+  }
+  function renderAdjList(){
+    var list = state.adjs.slice().sort(function(a, b){ return String(b.date || '').localeCompare(String(a.date || '')); });
+    if(!list.length){ $('adj-list').innerHTML = '<div class="muted" style="padding:6px 0">还没有调整记录</div>'; return; }
+    $('adj-list').innerHTML = list.map(function(a){
+      var sign = (+a.delta || 0) >= 0 ? '+' : '';
+      return '<div class="list-item"><div><b>' + (a.kind === 'shop' ? '店铺' : '画师/美工') + '：' + esc(a.name) + '</b> ' +
+        '<span>' + sign + fmt(a.delta) + ' 积分</span> <span class="muted small">' + esc(a.date || '') + (a.reason ? ' · ' + esc(a.reason) : '') + '</span></div>' +
+        '<button class="btn small danger" data-action="adj-del" data-id="' + esc(a.id) + '">删除</button></div>';
+    }).join('');
+  }
+  function addAdjustment(){
+    var kind = $('adj-kind').value === 'person' ? 'person' : 'shop';
+    var name = $('adj-name').value.trim();
+    var delta = parseFloat($('adj-delta').value);
+    var reason = $('adj-reason').value.trim();
+    var date = $('adj-date').value || today();
+    if(!name){ toast('请填写名称'); return; }
+    if(isNaN(delta) || delta === 0){ toast('请填写非 0 的积分数值（可负）'); return; }
+    state.adjs.push({ id: genId(), kind: kind, name: name, delta: round2(delta), reason: reason, date: date });
+    saveState(); renderAll(); renderAdjList();
+    $('adj-delta').value = ''; $('adj-reason').value = '';
+    toast('已添加积分调整');
+  }
+  function deleteAdjustment(id){
+    var idx = -1;
+    for(var i = 0; i < state.adjs.length; i++){ if(state.adjs[i].id === id){ idx = i; break; } }
+    if(idx === -1) return;
+    if(!confirm('删除这条手动调整记录？')) return;
+    state.adjs.splice(idx, 1);
+    saveState(); renderAll(); renderAdjList();
+    toast('已删除调整记录');
+  }
+
+  /* ---------- 设置 ---------- */
+  function openSettings(){
+    var s = state.settings;
+    $('s-ratio').value = s.ratio;
+    $('s-shop1').value = s.shopVip[0] != null ? s.shopVip[0] : 500;
+    $('s-shop2').value = s.shopVip[1] != null ? s.shopVip[1] : 1000;
+    $('s-shop3').value = s.shopVip[2] != null ? s.shopVip[2] : 2000;
+    $('s-p1').value = s.personalVip[0] != null ? s.personalVip[0] : 100;
+    $('s-p2').value = s.personalVip[1] != null ? s.personalVip[1] : 300;
+    $('s-p3').value = s.personalVip[2] != null ? s.personalVip[2] : 500;
+    openModal('settingsModal');
+  }
+  function numOr(v, fallback){ var n = parseFloat(v); return (isNaN(n) || n < 0) ? fallback : n; }
+  function saveSettings(){
+    var ratio = parseFloat($('s-ratio').value);
+    if(isNaN(ratio) || ratio <= 0){ toast('积分比例要大于 0'); return; }
+    state.settings = {
+      ratio: ratio,
+      shopVip: [numOr($('s-shop1').value, 500), numOr($('s-shop2').value, 1000), numOr($('s-shop3').value, 2000)],
+      personalVip: [numOr($('s-p1').value, 100), numOr($('s-p2').value, 300), numOr($('s-p3').value, 500)]
+    };
+    saveState(); renderAll(); closeModal('settingsModal');
+    toast('设置已保存');
+  }
+
+  /* ---------- 导出 / 导入 ---------- */
+  function downloadFile(filename, content, mime){
+    var blob = new Blob([content], { type: mime || 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 500);
+  }
+  function csvEscape(v){
+    v = String(v == null ? '' : v);
+    if(/[",\r\n]/.test(v)) return '"' + v.replace(/"/g, '""') + '"';
+    return v;
+  }
+  function exportJSON(){
+    var data = JSON.stringify({ app: 'wenyou-assets', version: 5, exportedAt: new Date().toISOString(), records: state.records, adjs: state.adjs, settings: state.settings, vipRules: state.vipRules }, null, 2);
+    downloadFile('文游小笺-' + today() + '.json', data, 'application/json');
+    toast('已导出 JSON 备份');
+  }
+  function exportAssetsCSV(){
+    var recs = activeRecords().slice().sort(function(a, b){ return String(a.date || '').localeCompare(String(b.date || '')); });
+    var header = ['名称', '类别', '商品类型', '店铺', '画师/美工', '单价', '数量', '总价', '店铺积分', '个人积分', '店铺倍数', '个人倍数', '使用次数', '可转让', '购买日期', '备注'];
+    var rows = recs.map(function(r){
+      return [r.name, r.category, r.source, shopOf(r), artistOf(r), r.amount, qtyOf(r), totalPrice(r), shopPoints(r), personalPoints(r),
+        r.shopMult, r.personalMult, r.usage, r.transferable ? '是' : '否', r.date, r.note];
+    });
+    var csv = '\ufeff' + [header].concat(rows).map(function(row){ return row.map(csvEscape).join(','); }).join('\r\n');
+    downloadFile('文游小笺清单-' + today() + '.csv', csv, 'text/csv;charset=utf-8');
+    toast('已导出素材表（Excel / WPS 可直接打开）');
+  }
+  function exportSummaryCSV(){
+    var ag = buildAggregates();
+    var header = ['类型', '名称', '累计消费', '累计积分', 'VIP等级', '升级进度'];
+    var rows = [];
+    Array.from(ag.shops.values()).sort(function(a, b){ return b.points - a.points; }).forEach(function(x){
+      var v = vipLabel('shop', x.name, x.points);
+      rows.push(['店铺', x.name, round2(x.spend), round2(x.points), v.rank, v.tail]);
+    });
+    Array.from(ag.persons.values()).sort(function(a, b){ return b.points - a.points; }).forEach(function(x){
+      var v = vipLabel('person', x.name, x.points);
+      rows.push(['画师/美工', x.name, round2(x.spend), round2(x.points), v.rank, v.tail]);
+    });
+    var csv = '\ufeff' + [header].concat(rows).map(function(row){ return row.map(csvEscape).join(','); }).join('\r\n');
+    downloadFile('文游小笺积分汇总-' + today() + '.csv', csv, 'text/csv;charset=utf-8');
+    toast('已导出积分汇总（Excel / WPS 可直接打开）');
+  }
+  function buildImportPreview(d){
+    var recs = Array.isArray(d) ? d : (d && Array.isArray(d.records) ? d.records : null);
+    if(!recs) throw new Error('bad');
+    var valid = 0, skipped = 0, clean = [];
+    recs.forEach(function(r){
+      if(!r || typeof r !== 'object' || !r.name){ skipped++; return; }
+      var nr = normalizeStoredRecord(r);
+      nr.id = r.id || genId();
+      clean.push(nr); valid++;
+    });
+    var settings = null;
+    if(d && d.settings && typeof d.settings === 'object' && !Array.isArray(d)){
+      var s = d.settings;
+      settings = {
+        ratio: (+s.ratio > 0) ? +s.ratio : 1,
+        shopVip: Array.isArray(s.shopVip) ? s.shopVip : [500, 1000, 2000],
+        personalVip: Array.isArray(s.personalVip) ? s.personalVip : [100, 300, 500]
+      };
+    }
+    var adjs = [];
+    if(d && Array.isArray(d.adjs)){
+      d.adjs.forEach(function(a){
+        if(a && a.name && !isNaN(parseFloat(a.delta))) adjs.push({ id: a.id || genId(), kind: a.kind === 'person' ? 'person' : 'shop', name: String(a.name), delta: +a.delta || 0, reason: String(a.reason || ''), date: String(a.date || '') });
+      });
+    }
+    var vipRules = normalizeVipRules(d && d.vipRules);
+    pendingImport = { records: clean, settings: settings, adjs: adjs, vipRules: vipRules };
+    var body = $('import-preview-body');
+    body.innerHTML = '<div class="hint" style="margin-top:0">解析结果：有效记录 <b>' + valid + '</b> 条' + (skipped ? '，跳过无效 ' + skipped + ' 条' : '') +
+      (settings ? '，包含设置' : '') + (Object.keys(vipRules).length ? '，包含 ' + Object.keys(vipRules).length + ' 个卖家自定义 VIP 门槛' : '') + '。</div>' +
+      '<div class="hint">确认导入后将<b>覆盖</b>当前设备上的 ' + state.records.length + ' 条记录' + (state.adjs.length ? ' 和 ' + state.adjs.length + ' 条积分调整' : '') + '。</div>';
+    openModal('importPreviewModal');
+  }
+  function handleImportFile(e){
+    var file = e.target.files && e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var d = JSON.parse(reader.result);
+        buildImportPreview(d);
+      }catch(err){
+        toast('导入失败：不是有效的台账 JSON 文件');
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+  function confirmImport(){
+    if(!pendingImport) return;
+    state.records = pendingImport.records;
+    if(pendingImport.settings) state.settings = pendingImport.settings;
+    state.adjs = pendingImport.adjs || [];
+    state.vipRules = pendingImport.vipRules || {};
+    ensureRecordCategories(state.records);
+    pendingImport = null;
+    selectedSet.clear();
+    saveState(); renderAll();
+    closeModal('importPreviewModal'); closeModal('settingsModal');
+    toast('导入成功');
+  }
+
+  /* ---------- 批量粘贴 & 表格文件 ---------- */
+  function splitBatchLine(line){
+    if(line.indexOf('\t') !== -1) return line.split('\t').map(function(s){ return s.trim(); });
+    if(line.indexOf('|') !== -1) return line.split('|').map(function(s){ return s.trim(); });
+    if(line.indexOf('｜') !== -1) return line.split('｜').map(function(s){ return s.trim(); });
+    return line.split(/[,，]/).map(function(s){ return s.trim(); });
+  }
+  function normCategory(v){
+    return matchCategory(v);
+  }
+  function normalizeDateStr(v){
+    v = String(v == null ? '' : v).trim();
+    if(!v) return today();
+    v = v.replace(/\//g, '-').replace(/\./g, '-');
+    var m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if(!m) return null;
+    return m[1] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[3]).padStart(2, '0');
+  }
+  function parseBatchLine(line){
+    var c = splitBatchLine(line);
+    var raw = {
+      name: c[0] || '', category: c[1] || '', amount: c[2] || '', shop: c[3] || '', artist: c[4] || '',
+      quantity: c[5] || '1', source: c[6] || '自用', shopMult: c[7] || '1', personalMult: c[8] || '1',
+      usage: c[9] || '', transferable: c[10] || '', date: c[11] || '', note: c[12] || ''
+    };
+    if(!raw.transferable) raw.transferable = (/购买他人赞待|购买他人的赞待|众筹小车/.test(String(raw.source || '')) ? '否' : '是');
+    if(!raw.date) raw.date = today();
+    return raw;
+  }
+  function validateRaw(raw){
+    var errs = [];
+    var name = String(raw.name || '').trim();
+    if(!name) errs.push('名称不能为空');
+    var category = normCategory(raw.category);
+    if(!category){ errs.push('类别无效，可选：' + catNames().join('/')); category = catNames()[0] || ''; }
+    var amount = parseFloat(raw.amount);
+    if(isNaN(amount) || amount < 0) errs.push('单价无效');
+    var shop = String(raw.shop || '').trim();
+    var artist = String(raw.artist || '').trim();
+    if(!shop && !artist) errs.push('店铺和画师/美工至少填一个');
+    var qStr = String(raw.quantity == null ? '' : raw.quantity).trim();
+    var qty = (qStr === '') ? 1 : Number(qStr);
+    if(!isFinite(qty) || qty < 1 || Math.floor(qty) !== qty){ errs.push('数量要是 ≥1 的整数'); qty = 1; }
+    var srcRaw = String(raw.source == null ? '' : raw.source).trim();
+    var source = parseGoodsType(srcRaw, true);
+    if(!source){ errs.push('商品类型只能是 自用/赞待/购买他人赞待/众筹小车'); source = '自用'; }
+    var chRaw = String(raw.channel || '').trim();
+    if(chRaw && (/他人/.test(chRaw) || (/赞待|赞代/.test(chRaw) && !/自己/.test(chRaw)))) source = '购买他人赞待';
+    var shopMult = (raw.shopMult === '' || raw.shopMult == null) ? 1 : parseFloat(raw.shopMult);
+    if(isNaN(shopMult) || shopMult < 0) errs.push('店铺倍数无效');
+    var personalMult = (raw.personalMult === '' || raw.personalMult == null) ? 1 : parseFloat(raw.personalMult);
+    if(isNaN(personalMult) || personalMult < 0) errs.push('个人倍数无效');
+    var usageRaw = String(raw.usage == null ? '' : raw.usage).trim();
+    var usage = '';
+    if(usageRaw !== ''){
+      if(!/^\d+$/.test(usageRaw) || parseInt(usageRaw, 10) < 1) errs.push('使用次数要是 ≥1 的整数（不填留空）');
+      else usage = String(parseInt(usageRaw, 10));
+    }
+    var trRaw = String(raw.transferable == null ? '' : raw.transferable).trim().toLowerCase();
+    var transferable;
+    if(trRaw === '') transferable = defaultTransferable(source);
+    else transferable = ['是', '可转让', 'true', '1', 'yes'].indexOf(trRaw) !== -1;
+    var date = normalizeDateStr(raw.date);
+    if(!date) errs.push('日期格式应为 YYYY-MM-DD');
+    var rec = normalizeStoredRecord({
+      id: genId(), name: name, category: category, source: source,
+      shop: shop, artist: artist,
+      amount: isNaN(amount) ? 0 : round2(amount), quantity: qty, date: date || today(),
+      transferable: transferable,
+      shopMult: isNaN(shopMult) ? 1 : shopMult, personalMult: isNaN(personalMult) ? 1 : personalMult,
+      usage: usage, note: (String(raw.note || '').trim() || (source === '众筹小车' ? '众筹期间可转' : ''))
+    });
+    return { ok: errs.length === 0, err: errs.join('；'), rec: rec };
+  }
+  var BP_FIELDS = [
+    { k: 'name', l: '名称', t: 'text' },
+    { k: 'category', l: '类别', t: 'select', opts: null },
+    { k: 'amount', l: '单价', t: 'number' },
+    { k: 'shop', l: '店铺', t: 'text' },
+    { k: 'artist', l: '画师/美工', t: 'text' },
+    { k: 'quantity', l: '数量', t: 'number' },
+    { k: 'source', l: '商品类型', t: 'select', opts: ['自用', '赞待', '购买他人赞待', '众筹小车'] },
+    { k: 'shopMult', l: '店铺倍数', t: 'number' },
+    { k: 'personalMult', l: '个人倍数', t: 'number' },
+    { k: 'usage', l: '使用次数', t: 'number' },
+    { k: 'transferable', l: '可转让', t: 'select', opts: ['是', '否'] },
+    { k: 'date', l: '日期', t: 'date' },
+    { k: 'note', l: '备注', t: 'text' }
+  ];
+  function bpFieldHtml(raw, f){
+    var val = raw[f.k] == null ? '' : String(raw[f.k]);
+    var inner;
+    if(f.t === 'select'){
+      var opts = '';
+      if(f.k === 'category'){
+        var list = catNames();
+        var known = list.some(function(o){ return o.toLowerCase() === val.toLowerCase(); });
+        if(val === '') opts += '<option value="" selected>请选择类别</option>';
+        else if(!known) opts += '<option value="' + esc(val) + '" selected>⚠ ' + esc(val) + '（无效）</option>';
+        opts += list.map(function(o){ return '<option value="' + esc(o) + '"' + (o === val ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('');
+      }else{
+        opts = (f.opts || []).map(function(o){
+          var label = (o === '' ? '（无）' : o);
+          return '<option value="' + esc(o) + '"' + (String(o) === val ? ' selected' : '') + '>' + esc(label) + '</option>';
+        }).join('');
+      }
+      inner = '<select data-bf="' + f.k + '">' + opts + '</select>';
+    }else{
+      inner = '<input data-bf="' + f.k + '" type="' + f.t + '" value="' + esc(val) + '"' + (f.t === 'number' ? ' step="0.01" min="0"' : '') + '>';
+    }
+    return '<label class="bp-f"><span>' + esc(f.l) + '</span>' + inner + '</label>';
+  }
+  function renderBatchPreview(rows){
+    var wrap = $('batch-preview');
+    if(!rows.length){ wrap.innerHTML = '<div class="empty">没有可导入的内容</div>'; $('batch-summary').textContent = ''; return; }
+    wrap.innerHTML = rows.map(function(raw, i){
+      var filled = {};
+      Object.keys(raw).forEach(function(k){ filled[k] = raw[k]; });
+      if(filled.quantity === '' || filled.quantity == null) filled.quantity = '1';
+      if(filled.source === '') filled.source = '自用';
+      if(filled.shopMult === '') filled.shopMult = '1';
+      if(filled.personalMult === '') filled.personalMult = '1';
+      if(filled.transferable === '') filled.transferable = defaultTransferable(filled.source) ? '是' : '否';
+      if(!filled.note && filled.source === '众筹小车') filled.note = '众筹期间可转';
+      if(!filled.date) filled.date = today();
+      var v = validateRaw(raw);
+      var fieldsHtml = BP_FIELDS.map(function(f){ return bpFieldHtml(filled, f); }).join('');
+      return '<div class="bp-card' + (v.ok ? '' : ' bp-bad') + '" data-row="' + i + '">' +
+        '<div class="bp-head"><b>第 ' + (i + 1) + ' 条</b>' +
+        '<button type="button" class="btn small danger" data-action="bp-remove" data-row="' + i + '">移除</button>' +
+        '<span class="bp-err">' + (v.ok ? '' : esc(v.err)) + '</span></div>' +
+        '<div class="bp-grid">' + fieldsHtml + '</div></div>';
+    }).join('');
+    updateBatchSummary();
+  }
+  function collectBatchRows(){
+    var cards = document.querySelectorAll('#batch-preview .bp-card');
+    var rows = [];
+    cards.forEach(function(card){
+      var raw = {};
+      BP_FIELDS.forEach(function(f){
+        var el = card.querySelector('[data-bf="' + f.k + '"]');
+        raw[f.k] = el ? el.value : '';
+      });
+      rows.push(raw);
+    });
+    return rows;
+  }
+  function refreshBatchCard(card){
+    var raw = {};
+    BP_FIELDS.forEach(function(f){
+      var el = card.querySelector('[data-bf="' + f.k + '"]');
+      raw[f.k] = el ? el.value : '';
+    });
+    var v = validateRaw(raw);
+    card.classList.toggle('bp-bad', !v.ok);
+    var errEl = card.querySelector('.bp-err');
+    if(errEl) errEl.textContent = v.ok ? '' : v.err;
+    updateBatchSummary();
+  }
+  function updateBatchSummary(){
+    var rows = collectBatchRows();
+    var ok = 0, bad = 0;
+    rows.forEach(function(raw){ var v = validateRaw(raw); if(v.ok) ok++; else bad++; });
+    $('batch-summary').textContent = '共 ' + rows.length + ' 条：可导入 ' + ok + ' 条' + (bad ? '，有错误 ' + bad + ' 条（请先修正）' : '');
+  }
+  function batchParse(){
+    var text = $('batch-text').value || '';
+    var lines = text.split(/\r?\n/).map(function(s){ return s.trim(); }).filter(function(s){ return s.length > 0; });
+    if(!lines.length){ toast('请先粘贴内容'); return; }
+    renderBatchPreview(lines.map(parseBatchLine));
+    $('batch-step1').hidden = true;
+    $('batch-step2').hidden = false;
+  }
+  function batchBack(){ $('batch-step2').hidden = true; $('batch-step1').hidden = false; }
+  function batchConfirm(){
+    var rows = collectBatchRows();
+    if(!rows.length){ toast('没有可导入的记录'); return; }
+    var recs = [], bad = 0;
+    rows.forEach(function(raw){ var v = validateRaw(raw); if(v.ok) recs.push(v.rec); else bad++; });
+    if(bad){ toast('还有 ' + bad + ' 条有错误，请先修正'); return; }
+    state.records = state.records.concat(recs);
+    saveState(); renderAll();
+    closeModal('batchModal');
+    $('batch-text').value = '';
+    $('batch-step1').hidden = false;
+    $('batch-step2').hidden = true;
+    $('batch-preview').innerHTML = '';
+    toast('已批量导入 ' + recs.length + ' 条');
+  }
+  function openBatch(){ $('batch-step1').hidden = false; $('batch-step2').hidden = true; openModal('batchModal'); }
+
+  /* ---------- CSV / XLSX 读取 ---------- */
+  function parseCSV(text){
+    text = String(text || '').replace(/^\ufeff/, '');
+    var rows = [], row = [], cell = '', inQ = false;
+    for(var i = 0; i < text.length; i++){
+      var ch = text[i];
+      if(inQ){
+        if(ch === '"'){
+          if(text[i + 1] === '"'){ cell += '"'; i++; }
+          else inQ = false;
+        }else cell += ch;
+      }else{
+        if(ch === '"') inQ = true;
+        else if(ch === ','){ row.push(cell); cell = ''; }
+        else if(ch === '\n'){ row.push(cell); rows.push(row); row = []; cell = ''; }
+        else if(ch === '\r'){ /* skip */ }
+        else cell += ch;
+      }
+    }
+    if(cell !== '' || row.length){ row.push(cell); rows.push(row); }
+    return rows.filter(function(r){ return r.some(function(c){ return String(c).trim() !== ''; }); });
+  }
+  function readZipEntries(buf){
+    var dv = new DataView(buf), u8 = new Uint8Array(buf);
+    var eocd = -1;
+    var minPos = Math.max(0, u8.length - 22 - 65535);
+    for(var i = u8.length - 22; i >= minPos; i--){
+      if(dv.getUint32(i, true) === 0x06054b50){ eocd = i; break; }
+    }
+    if(eocd < 0) throw new Error('badzip');
+    var count = dv.getUint16(eocd + 10, true);
+    var cdOff = dv.getUint32(eocd + 16, true);
+    var p = cdOff, entries = {};
+    var dec = new TextDecoder('utf-8');
+    for(var n = 0; n < count; n++){
+      if(p + 46 > u8.length || dv.getUint32(p, true) !== 0x02014b50) break;
+      var method = dv.getUint16(p + 10, true);
+      var csize = dv.getUint32(p + 20, true);
+      var nlen = dv.getUint16(p + 28, true);
+      var elen = dv.getUint16(p + 30, true);
+      var clen = dv.getUint16(p + 32, true);
+      var loff = dv.getUint32(p + 42, true);
+      var name = dec.decode(u8.subarray(p + 46, p + 46 + nlen));
+      entries[name] = { method: method, csize: csize, offset: loff };
+      p += 46 + nlen + elen + clen;
+    }
+    return { dv: dv, u8: u8, entries: entries };
+  }
+  function inflateRaw(u8){
+    if(typeof DecompressionStream === 'undefined') return Promise.reject(new Error('nosupport'));
+    var ds = new DecompressionStream('deflate-raw');
+    var stream = new Blob([u8]).stream().pipeThrough(ds);
+    return new Response(stream).arrayBuffer().then(function(ab){ return new Uint8Array(ab); });
+  }
+  function readZipEntry(zip, name){
+    var e = zip.entries[name];
+    if(!e) return Promise.resolve(null);
+    var off = e.offset;
+    var nlen = zip.dv.getUint16(off + 26, true);
+    var elen = zip.dv.getUint16(off + 28, true);
+    var dataStart = off + 30 + nlen + elen;
+    var comp = zip.u8.subarray(dataStart, dataStart + e.csize);
+    if(e.method === 0) return Promise.resolve(new TextDecoder('utf-8').decode(comp));
+    if(e.method === 8) return inflateRaw(comp).then(function(out){ return new TextDecoder('utf-8').decode(out); });
+    return Promise.reject(new Error('zipmethod'));
+  }
+  function readXlsxRows(file){
+    return file.arrayBuffer().then(function(buf){
+      var zip = readZipEntries(buf);
+      var sheetName = null;
+      Object.keys(zip.entries).forEach(function(k){
+        if(!sheetName && /^xl\/worksheets\/sheet\d+\.xml$/.test(k)) sheetName = k;
+      });
+      if(!sheetName) return Promise.reject(new Error('nosheet'));
+      return Promise.all([readZipEntry(zip, 'xl/sharedStrings.xml'), readZipEntry(zip, sheetName)]).then(function(arr){
+        var sharedXml = arr[0], sheetXml = arr[1];
+        var shared = [];
+        if(sharedXml){
+          var sdoc = new DOMParser().parseFromString(sharedXml, 'application/xml');
+          var sis = sdoc.getElementsByTagName('si');
+          for(var i = 0; i < sis.length; i++){
+            var ts = sis[i].getElementsByTagName('t');
+            var str = '';
+            for(var j = 0; j < ts.length; j++) str += ts[j].textContent;
+            shared.push(str);
+          }
+        }
+        var doc = new DOMParser().parseFromString(sheetXml, 'application/xml');
+        var rows = [];
+        var rowEls = doc.getElementsByTagName('row');
+        for(var r = 0; r < rowEls.length; r++){
+          var cells = rowEls[r].getElementsByTagName('c');
+          var arr2 = [];
+          for(var c = 0; c < cells.length; c++){
+            var cell = cells[c];
+            var ref = cell.getAttribute('r') || '';
+            var col = 0;
+            for(var k = 0; k < ref.length; k++){
+              var code = ref.charCodeAt(k);
+              if(code >= 65 && code <= 90) col = col * 26 + (code - 64);
+              else break;
+            }
+            col = col > 0 ? col - 1 : c;
+            while(arr2.length < col) arr2.push('');
+            var t = cell.getAttribute('t');
+            var vEl = cell.getElementsByTagName('v')[0];
+            var val = '';
+            if(t === 's'){
+              var idx = parseInt(vEl ? vEl.textContent : '', 10);
+              val = (shared[idx] != null) ? shared[idx] : '';
+            }else if(t === 'inlineStr'){
+              var isEl = cell.getElementsByTagName('t');
+              val = isEl.length ? isEl[0].textContent : '';
+            }else{
+              val = vEl ? vEl.textContent : '';
+            }
+            arr2[col] = val;
+          }
+          if(arr2.some(function(x){ return String(x).trim() !== ''; })) rows.push(arr2);
+        }
+        return rows;
+      });
+    });
+  }
+  function rowsToRawObjects(rows){
+    if(!rows || !rows.length) return [];
+    var headerMap = {
+      '名称': 'name', '素材名称': 'name', '类别': 'category', '金额': 'amount', '单价': 'amount', '单价（元）': 'amount', '单价(元)': 'amount',
+      '店铺': 'shop', '店铺名': 'shop',
+      '画师/美工': 'artist', '画师': 'artist', '美工': 'artist', '画师名': 'artist', '画师/美工名': 'artist',
+      '数量': 'quantity', '购买数量': 'quantity', '商品类型': 'source', '类型': 'source', '来源': 'source', '购买渠道': 'channel', '渠道': 'channel',
+      '店铺倍数': 'shopMult', '个人倍数': 'personalMult',
+      '使用次数': 'usage', '使用次数/授权': 'usage', '授权': 'usage',
+      '可转让': 'transferable', '日期': 'date', '购买日期': 'date', '备注': 'note'
+    };
+    var headerNames = rows[0].map(function(c){ return String(c == null ? '' : c).trim(); });
+    var hasHeader = headerNames.some(function(h){ return h === '名称' || h === '素材名称' || h === '类别' || h === '单价' || h === '金额' || h === '店铺' || h === '画师/美工' || h === '画师'; });
+    var order = ['name', 'category', 'amount', 'shop', 'artist', 'quantity', 'source', 'shopMult', 'personalMult', 'usage', 'transferable', 'date', 'note'];
+    var cols = [], dataRows = rows;
+    if(hasHeader){
+      cols = headerNames.map(function(h){ return headerMap[h] || null; });
+      dataRows = rows.slice(1);
+    }
+    var out = [];
+    dataRows.forEach(function(r){
+      var raw = {};
+      order.forEach(function(k){ raw[k] = ''; });
+      if(hasHeader){
+        cols.forEach(function(k, idx){ if(k && r[idx] != null) raw[k] = String(r[idx]).trim(); });
+      }else{
+        order.forEach(function(k, idx){ if(r[idx] != null) raw[k] = String(r[idx]).trim(); });
+      }
+      var chRawX = String(raw.channel || '').trim();
+      if(chRawX && (/他人/.test(chRawX) || (/赞待|赞代/.test(chRawX) && !/自己/.test(chRawX)))) raw.source = '购买他人赞待';
+      if(raw.date && /^\d+(\.\d+)?$/.test(raw.date)){
+        var serial = parseFloat(raw.date);
+        if(serial > 20000 && serial < 80000){
+          var dt = new Date(Date.UTC(1899, 11, 30) + Math.round(serial) * 86400000);
+          raw.date = dt.toISOString().slice(0, 10);
+        }
+      }
+      out.push(raw);
+    });
+    return out;
+  }
+  function handleBatchFile(e){
+    var file = e.target.files && e.target.files[0];
+    if(!file) return;
+    var fname = (file.name || '').toLowerCase();
+    var p;
+    if(fname.slice(-4) === '.csv') p = file.text().then(function(text){ return parseCSV(text); });
+    else if(fname.slice(-5) === '.xlsx') p = readXlsxRows(file);
+    else {
+      toast('只支持 .xlsx 和 .csv（.xls 请另存为 .xlsx 或 .csv 再导入）');
+      e.target.value = '';
+      return;
+    }
+    p.then(function(rows){
+      var raws = rowsToRawObjects(rows);
+      if(!raws.length){ toast('文件里没有可导入的行'); e.target.value = ''; return; }
+      renderBatchPreview(raws);
+      $('batch-step1').hidden = true;
+      $('batch-step2').hidden = false;
+      toast('已读取 ' + raws.length + ' 行，请预览确认');
+      e.target.value = '';
+    }).catch(function(err){
+      var msg = (err && err.message === 'nosupport') ? '当前浏览器不支持读取 xlsx，请另存为 CSV 导入，或用 Chrome / Edge 打开' : '读取失败：请确认文件是有效的 .xlsx / .csv';
+      toast(msg);
+      e.target.value = '';
+    });
+  }
+
+  /* ---------- 表格填写（批量） ---------- */
+  var GRID_FIELDS = [
+    { k: 'name', t: 'text', cls: 'w-name' },
+    { k: 'category', t: 'select', opts: null },
+    { k: 'amount', t: 'number', cls: 'gf-num' },
+    { k: 'shop', t: 'text', cls: 'w-shop' },
+    { k: 'artist', t: 'text', cls: 'w-artist' },
+    { k: 'quantity', t: 'number', cls: 'gf-num' },
+    { k: 'source', t: 'select', opts: ['自用', '赞待', '购买他人赞待', '众筹小车'] },
+    { k: 'shopMult', t: 'number', cls: 'gf-num' },
+    { k: 'personalMult', t: 'number', cls: 'gf-num' },
+    { k: 'usage', t: 'number', cls: 'gf-num' },
+    { k: 'transferable', t: 'select', opts: ['是', '否'] },
+    { k: 'date', t: 'date', cls: 'gf-date' },
+    { k: 'note', t: 'text', cls: 'gf-note' }
+  ];
+  function gridRowHtml(){
+    var tds = '<td class="idx"></td>';
+    GRID_FIELDS.forEach(function(f){
+      var inner;
+      if(f.t === 'select'){
+        var list = (f.k === 'category') ? catNames() : (f.k === 'source' ? f.opts : (f.opts || []));
+        inner = '<select data-gf="' + f.k + '">' + list.map(function(o){
+          return '<option value="' + esc(o) + '">' + esc(o === '' ? '（无）' : o) + '</option>';
+        }).join('') + '</select>';
+      }else{
+        inner = '<input data-gf="' + f.k + '" type="' + f.t + '"' + (f.cls ? ' class="' + f.cls + '"' : '') + (f.t === 'number' ? ' step="0.01" min="0"' : '') + '>';
+      }
+      tds += '<td>' + inner + '</td>';
+    });
+    tds += '<td><button type="button" class="btn small danger" data-action="grid-remove">移除</button></td>';
+    return '<tr>' + tds + '</tr>';
+  }
+  function updateGridMeta(){
+    var rows = document.querySelectorAll('#grid-body tr');
+    rows.forEach(function(tr, i){
+      var idx = tr.querySelector('.idx');
+      if(idx) idx.textContent = String(i + 1);
+    });
+    $('grid-count').textContent = '共 ' + rows.length + ' 行';
+  }
+  function gridAddRows(n){
+    var h = '';
+    for(var i = 0; i < n; i++) h += gridRowHtml();
+    $('grid-body').insertAdjacentHTML('beforeend', h);
+    updateGridMeta();
+  }
+  function gridReset(){
+    $('grid-body').innerHTML = '';
+    $('grid-msg').textContent = '';
+    gridAddRows(10);
+  }
+  function openGrid(){
+    if(document.querySelectorAll('#grid-body tr').length === 0) gridReset();
+    openModal('gridModal');
+  }
+  function gridCollect(){
+    var trs = document.querySelectorAll('#grid-body tr');
+    var out = [];
+    trs.forEach(function(tr, i){
+      tr.classList.remove('gf-bad');
+      var raw = {};
+      GRID_FIELDS.forEach(function(f){
+        var el = tr.querySelector('[data-gf="' + f.k + '"]');
+        raw[f.k] = el ? el.value : '';
+      });
+      var empty = !String(raw.name).trim() && !String(raw.amount).trim() && !String(raw.shop).trim() && !String(raw.artist).trim() && !String(raw.note).trim() && !String(raw.usage).trim() && !raw.date;
+      if(!empty) out.push({ row: i + 1, tr: tr, raw: raw });
+    });
+    return out;
+  }
+  function gridConfirm(){
+    var rows = gridCollect();
+    if(!rows.length){ toast('还没有填写任何内容'); return; }
+    var recs = [], errors = [];
+    rows.forEach(function(item){
+      var v = validateRaw(item.raw);
+      if(v.ok) recs.push(v.rec);
+      else { item.tr.classList.add('gf-bad'); errors.push('第 ' + item.row + ' 行：' + v.err); }
+    });
+    var msgEl = $('grid-msg');
+    if(errors.length){
+      msgEl.innerHTML = '有 ' + errors.length + ' 行需要修正：<br>' + errors.map(function(e){ return esc(e); }).join('<br>');
+      var first = document.querySelector('#grid-body tr.gf-bad');
+      if(first && first.scrollIntoView) first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      toast('还有 ' + errors.length + ' 行有错误，请先修正');
+      return;
+    }
+    state.records = state.records.concat(recs);
+    saveState(); renderAll();
+    closeModal('gridModal');
+    gridReset();
+    toast('已导入 ' + recs.length + ' 条');
+  }
+  function gridClear(){
+    if(!confirm('清空表格里的全部填写内容？')) return;
+    gridReset();
+    toast('已清空表格');
+  }
+
+  function clearData(){
+    var del = state.records.filter(function(r){ return r.deleted; }).length;
+    var total = state.records.length;
+    var active = total - del;
+    var msg = '即将清空：\n' +
+      '· 素材记录 ' + total + ' 条（正常 ' + active + ' 条，回收站 ' + del + ' 条）\n' +
+      '· 积分调整 ' + state.adjs.length + ' 条\n' +
+      '· 自定义 VIP 门槛 ' + Object.keys(state.vipRules).length + ' 个\n' +
+      '· 类别恢复为默认 ' + DEFAULT_CATS.length + ' 个（' + DEFAULT_CATS.map(function(c){ return c.name; }).join('、') + '）\n' +
+      '设置（积分比例、默认 VIP 门槛）保留。\n清空后不可恢复，确定吗？';
+    if(!confirm(msg)) return;
+    state.records = []; state.adjs = []; state.vipRules = {}; state.categories = deepCopy(DEFAULT_CATS); selectedSet.clear();
+    saveState(); renderAll(); closeModal('settingsModal');
+    toast('已清空数据');
+  }
+
+  /* ---------- 类别管理 ---------- */
+  function catManageHtml(){
+    var rows = state.categories.map(function(c, i){
+      return '<div class="list-item"><div><span class="dot" style="background:' + c.color + ';display:inline-block;margin-right:6px"></span><b>' + esc(c.name) + '</b></div>' +
+        '<div><button class="btn small" data-action="cat-up" data-idx="' + i + '"' + (i === 0 ? ' disabled' : '') + '>上移</button> ' +
+        '<button class="btn small" data-action="cat-down" data-idx="' + i + '"' + (i === state.categories.length - 1 ? ' disabled' : '') + '>下移</button> ' +
+        '<button class="btn small" data-action="cat-rename" data-idx="' + i + '">改名</button> ' +
+        '<button class="btn small danger" data-action="cat-del" data-idx="' + i + '">删除</button></div></div>';
+    }).join('');
+    $('cat-manage-list').innerHTML = rows || '<div class="muted">暂无类别</div>';
+  }
+  function openCatManage(){
+    if($('cat-err')){ $('cat-err').style.display = 'none'; $('cat-err').textContent = ''; }
+    catManageHtml(); openModal('catManageModal');
+  }
+  function validateCatName(raw, exceptName){
+    var name = String(raw || '').trim();
+    if(!name) return { ok: false, err: '类别名不能为空' };
+    if(Array.from(name).length > CAT_MAX_LEN) return { ok: false, err: '类别名最多 ' + CAT_MAX_LEN + ' 个字' };
+    var lower = name.toLowerCase();
+    var dup = state.categories.some(function(c){ return c.name.toLowerCase() === lower && c.name !== exceptName; });
+    if(dup) return { ok: false, err: '类别已存在，不能重名' };
+    return { ok: true, name: name };
+  }
+  function addCategory(name, silent){
+    var v = validateCatName(name);
+    if(!v.ok){ if(!silent) toast(v.err); return null; }
+    var cat = { name: v.name, color: pickNewColor(state.categories.map(function(c){ return c.color; })) };
+    state.categories.push(cat);
+    saveState();
+    return cat;
+  }
+  function renameCategory(idx, newName){
+    var c = state.categories[idx]; if(!c) return;
+    var v = validateCatName(newName, c.name);
+    if(!v.ok){ toast(v.err); return; }
+    if(v.name === c.name) return;
+    var oldName = c.name;
+    c.name = v.name;
+    state.records.forEach(function(r){ if(r.category === oldName) r.category = v.name; });
+    saveState(); renderAll(); catManageHtml();
+    toast('已改名为「' + v.name + '」');
+  }
+  function deleteCategory(idx){
+    var c = state.categories[idx]; if(!c) return;
+    var used = state.records.filter(function(r){ return r.category === c.name; }).length;
+    if(used > 0){ toast('类别「' + c.name + '」下还有 ' + used + ' 条素材（含回收站），请先改到其他类别再删除', 4200); return; }
+    if(state.categories.length <= 1){ toast('至少要保留一个类别'); return; }
+    if(!confirm('确定删除类别「' + c.name + '」吗？')) return;
+    state.categories.splice(idx, 1);
+    saveState(); renderAll(); catManageHtml();
+    toast('已删除类别');
+  }
+  function moveCategory(idx, dir){
+    var j = idx + dir;
+    if(j < 0 || j >= state.categories.length) return;
+    var t = state.categories[idx]; state.categories[idx] = state.categories[j]; state.categories[j] = t;
+    saveState(); renderAll(); catManageHtml();
+  }
+
+  /* ---------- 返回顶部 ---------- */
+  function updateToTop(){
+    var btn = $('toTop');
+    if(!btn) return;
+    var show = (currentTab === 'list' || currentTab === 'summary') && (window.pageYOffset || document.documentElement.scrollTop || 0) > 240;
+    btn.hidden = !show;
+  }
+  function switchTab(name){
+    currentTab = name;
+    document.querySelectorAll('.tab').forEach(function(b){ b.classList.toggle('active', b.dataset.tab === name); });
+    ['list', 'summary', 'rank'].forEach(function(t){ $('tab-' + t).hidden = (t !== name); });
+    updateToTop();
+  }
+  window.addEventListener('scroll', updateToTop, { passive: true });
+
+  /* ---------- 事件 ---------- */
+  document.addEventListener('click', function(e){
+    var el = e.target.closest ? e.target.closest('[data-action]') : null;
+    if(!el) return;
+    var action = el.dataset.action;
+    if(batchLocked()){
+      var allowBatch = ['batch-open', 'batch-pick', 'batch-del', 'batch-cancel', 'toggle-theme', 'close-modal', 'back-top'];
+      if(allowBatch.indexOf(action) === -1){ toast('请先完成或取消批量操作'); return; }
+    }
+    if(action === 'batch-cancel'){
+      selectedSet.clear();
+      renderList();
+      closeModal('batchPickModal');
+      toast('已取消选择');
+      return;
+    }
+    if(action === 'toggle-theme'){
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+      return;
+    }
+    if(action === 'toggle-more'){ setMore(!moreOpen); return; }
+    if(action === 'back-top'){ window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if(action === 'tab'){ switchTab(el.dataset.tab); return; }
+    if(action === 'open-add'){ openRecordModal(null); return; }
+    if(action === 'open-settings'){ openSettings(); return; }
+    if(action === 'open-batch'){ openBatch(); return; }
+    if(action === 'open-adjust'){ openAdjust(); return; }
+    if(action === 'open-trash'){ openTrash(); return; }
+    if(action === 'open-vip'){ openVipModal(el.dataset.kind === 'person' ? 'person' : 'shop', el.dataset.name); return; }
+    if(action === 'vip-save'){ saveVipModal(); return; }
+    if(action === 'vip-reset'){ resetVipModal(); return; }
+    if(action === 'view-cat'){ openCategory(el.dataset.cat); return; }
+    if(action === 'close-modal'){ if(el.dataset.modal) closeModal(el.dataset.modal); return; }
+    if(action === 'edit'){ openRecordModal(el.dataset.id); return; }
+    if(action === 'del'){ moveToTrash(el.dataset.id); return; }
+    if(action === 'view-shop'){ openDetail('shop', el.dataset.name); return; }
+    if(action === 'view-person'){ openDetail('person', el.dataset.name); return; }
+    if(action === 'open-data'){ openModal('dataModal'); return; }
+    if(action === 'export'){ exportJSON(); return; }
+    if(action === 'export-assets'){ exportAssetsCSV(); return; }
+    if(action === 'export-summary'){ exportSummaryCSV(); return; }
+    if(action === 'import'){ closeModal('dataModal'); $('importFile').click(); return; }
+    if(action === 'import-confirm'){ confirmImport(); return; }
+    if(action === 'import-cancel'){ pendingImport = null; closeModal('importPreviewModal'); return; }
+    if(action === 'clear-data'){ clearData(); return; }
+    if(action === 'save-settings'){ saveSettings(); return; }
+    if(action === 'batch-file'){ $('batchFile').click(); return; }
+    if(action === 'reset-filters'){
+      ['q-keyword', 'q-category', 'q-source', 'q-points', 'q-transfer', 'q-from', 'q-to', 'q-amin', 'q-amax'].forEach(function(id){ $(id).value = ''; });
+      selectedSeller = null;
+      hideSuggest();
+      renderList(); return;
+    }
+    if(action === 'sort'){
+      var key = el.dataset.key;
+      if(sortKey === key) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+      else { sortKey = key; sortDir = (key === 'date' || key === 'amount') ? 'desc' : 'asc'; }
+      renderList(); return;
+    }
+    if(action === 'batch-open'){ openBatchPick(el.dataset.field); return; }
+    if(action === 'batch-pick'){
+      var bf = el.dataset.field, bv = el.dataset.val;
+      closeModal('batchPickModal');
+      if(bf === 'cat') batchApply(function(r){ r.category = bv; }, '已批量修改类别');
+      else if(bf === 'src') batchApply(function(r){ r.source = bv; }, '已批量修改类型');
+      else batchApply(function(r){ r.transferable = (bv === 'yes'); }, '已批量修改转让状态');
+      return;
+    }
+    if(action === 'batch-del'){
+      var ids = selectedActiveIds();
+      if(!ids.length){ toast('请先勾选记录'); return; }
+      if(!confirm('确定把选中的 ' + ids.length + ' 条移入回收站吗？积分会跟着回退。')) return;
+      state.records.forEach(function(r){ if(ids.indexOf(r.id) !== -1){ r.deleted = true; r.deletedAt = new Date().toISOString(); } });
+      selectedSet.clear();
+      saveState(); renderAll();
+      toast('已移入回收站（' + ids.length + ' 条）');
+      return;
+    }
+    if(action === 'trash-restore'){ restoreTrash(el.dataset.id); return; }
+    if(action === 'trash-purge'){ purgeTrash(el.dataset.id); return; }
+    if(action === 'trash-empty'){ emptyTrash(); return; }
+    if(action === 'adj-add'){ addAdjustment(); return; }
+    if(action === 'adj-del'){ deleteAdjustment(el.dataset.id); return; }
+    if(action === 'open-cat-manage'){ closeModal('settingsModal'); openCatManage(); return; }
+    if(action === 'cat-close'){ closeModal('catManageModal'); return; }
+    if(action === 'cat-add'){
+      var catErr = $('cat-err');
+      var v = validateCatName($('new-cat-name').value);
+      if(!v.ok){
+        if(catErr){ catErr.textContent = v.err; catErr.style.display = 'block'; }
+        toast(v.err, 3500);
+        return;
+      }
+      if(catErr){ catErr.textContent = ''; catErr.style.display = 'none'; }
+      var added = addCategory(v.name);
+      if(added){ $('new-cat-name').value = ''; renderAll(); catManageHtml(); toast('已添加类别「' + added.name + '」'); }
+      return;
+    }
+    if(action === 'cat-up'){ moveCategory(parseInt(el.dataset.idx, 10), -1); return; }
+    if(action === 'cat-down'){ moveCategory(parseInt(el.dataset.idx, 10), 1); return; }
+    if(action === 'cat-rename'){
+      var ri = parseInt(el.dataset.idx, 10);
+      var cc = state.categories[ri]; if(!cc) return;
+      var nn = prompt('修改类别名称（最多 ' + CAT_MAX_LEN + ' 个字）', cc.name);
+      if(nn == null) return;
+      renameCategory(ri, nn);
+      return;
+    }
+    if(action === 'cat-del'){ deleteCategory(parseInt(el.dataset.idx, 10)); return; }
+    if(action === 'batch-grid'){ closeModal('batchModal'); openGrid(); return; }
+    if(action === 'grid-add'){ gridAddRows(parseInt(el.dataset.n, 10) || 5); return; }
+    if(action === 'grid-clear'){ gridClear(); return; }
+    if(action === 'grid-remove'){ var gtr = el.closest('tr'); if(gtr){ gtr.remove(); updateGridMeta(); } return; }
+    if(action === 'grid-confirm'){ gridConfirm(); return; }
+    if(action === 'batch-parse'){ batchParse(); return; }
+    if(action === 'batch-back'){ batchBack(); return; }
+    if(action === 'batch-confirm'){ batchConfirm(); return; }
+    if(action === 'bp-remove'){
+      var card = el.closest('.bp-card');
+      if(card) card.remove();
+      updateBatchSummary();
+      return;
+    }
+  });
+  document.addEventListener('click', function(e){
+    if(e.target.classList && e.target.classList.contains('mask')) e.target.hidden = true;
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+      ['recordModal', 'batchModal', 'adjustModal', 'trashModal', 'detailModal', 'catModal', 'vipModal', 'settingsModal', 'importPreviewModal', 'gridModal', 'catManageModal', 'batchPickModal', 'dataModal'].forEach(function(id){
+        var m = $(id);
+        if(m && !m.hidden) m.hidden = true;
+      });
+    }
+  });
+
+  $('recordForm').addEventListener('submit', handleSubmit);
+  $('importFile').addEventListener('change', handleImportFile);
+  $('batchFile').addEventListener('change', handleBatchFile);
+  $('adj-kind').addEventListener('change', function(){
+    $('adj-name').setAttribute('list', this.value === 'person' ? 'dl-artists' : 'dl-shops');
+  });
+  $('adj-name').setAttribute('list', 'dl-shops');
+  $('f-source').addEventListener('change', function(){
+    $('f-transferable').disabled = false;
+    $('f-transferable').value = defaultTransferable(this.value) ? 'yes' : 'no';
+    if(this.value === '众筹小车'){
+      if(!$('f-note').value.trim()) $('f-note').value = '众筹期间可转';
+    }
+    syncForm();
+  });
+  $('grid-body').addEventListener('change', function(e){
+    var t = e.target;
+    if(t && t.getAttribute && t.getAttribute('data-gf') === 'source'){
+      var tr = t.closest('tr');
+      if(!tr) return;
+      var sel = tr.querySelector('[data-gf="transferable"]');
+      if(sel) sel.value = defaultTransferable(t.value) ? '是' : '否';
+      if(t.value === '众筹小车'){
+        var noteEl = tr.querySelector('[data-gf="note"]');
+        if(noteEl && !String(noteEl.value || '').trim()) noteEl.value = '众筹期间可转';
+      }
+    }
+  });
+
+  ['f-category', 'f-source', 'f-transferable',
+   'f-shopMultSel', 'f-personalMultSel', 'f-amount', 'f-quantity', 'f-shop', 'f-artist'].forEach(function(id){
+    var el = $(id);
+    el.addEventListener('change', syncForm);
+    el.addEventListener('input', syncForm);
+  });
+  ['f-shopMultCustom', 'f-personalMultCustom'].forEach(function(id){
+    $(id).addEventListener('input', updatePreview);
+  });
+  var catNameInput = $('new-cat-name');
+  if(catNameInput){ catNameInput.addEventListener('input', function(){ var e = $('cat-err'); if(e){ e.style.display = 'none'; e.textContent = ''; } }); }
+  $('f-category').addEventListener('change', function(){
+    if(this.value === '__new__'){
+      var prev = window.__lastCat || (catNames()[0] || '');
+      var nm = prompt('输入新类别名称（最多 ' + CAT_MAX_LEN + ' 个字）');
+      if(nm == null){ this.value = prev; return; }
+      var added = addCategory(nm);
+      if(!added){ this.value = prev; syncForm(); return; }
+      populateCategorySelects();
+      $('f-category').value = added.name;
+      window.__lastCat = added.name;
+      toast('已添加类别「' + added.name + '」');
+      renderAll();
+      syncForm();
+      return;
+    }
+    window.__lastCat = this.value;
+  });
+  ['q-keyword', 'q-category', 'q-source', 'q-points', 'q-transfer', 'q-from', 'q-to', 'q-amin', 'q-amax'].forEach(function(id){
+    var el = $(id);
+    if(id === 'q-keyword'){
+      el.addEventListener('input', function(){ selectedSeller = null; renderList(); showSuggest(); });
+      el.addEventListener('change', function(){ renderList(); });
+      el.addEventListener('focus', function(){ showSuggest(); });
+      el.addEventListener('keydown', function(e){ if(e.key === 'Escape') hideSuggest(); });
+    }else{
+      el.addEventListener('input', renderList);
+      el.addEventListener('change', renderList);
+    }
+  });
+  $('q-suggest').addEventListener('pointerdown', function(e){
+    var t = e.target.closest ? e.target.closest('.sug-item') : null;
+    if(!t) return;
+    e.preventDefault();
+    selectedSeller = { kind: t.getAttribute('data-sug-kind'), name: t.getAttribute('data-sug-name') };
+    $('q-keyword').value = selectedSeller.name;
+    hideSuggest();
+    renderList();
+  });
+  document.addEventListener('pointerdown', function(e){
+    if(!(e.target.closest && e.target.closest('.q-wrap'))) hideSuggest();
+  });
+  $('list-body').addEventListener('change', function(e){
+    var t = e.target;
+    if(t && t.matches && t.matches('input[data-sel]')){
+      var id = t.getAttribute('data-sel');
+      if(t.checked) selectedSet.add(id); else selectedSet.delete(id);
+      updateBatchBar(visibleSortedList().map(function(r){ return r.id; }));
+    }
+  });
+  (function(){
+    var lpTimer = null, lpRowId = null, lpStartX = 0, lpStartY = 0, lpMoved = false;
+    function clearLp(){ if(lpTimer){ clearTimeout(lpTimer); lpTimer = null; } lpRowId = null; }
+    var lb = $('list-body');
+    lb.addEventListener('pointerdown', function(e){
+      if(e.pointerType === 'mouse' && e.button !== 0) return;
+      if(batchLocked()) return;
+      var t = e.target;
+      if(t.closest && t.closest('button, input, a, select, textarea, label, .link')) return;
+      var tr = t.closest && t.closest('tr[data-row-id]');
+      if(!tr) return;
+      lpRowId = tr.getAttribute('data-row-id');
+      lpStartX = e.clientX; lpStartY = e.clientY; lpMoved = false;
+      clearTimeout(lpTimer);
+      lpTimer = setTimeout(function(){
+        if(lpMoved || !lpRowId) return;
+        var id = lpRowId; clearLp();
+        openRecordModal(id);
+      }, 550);
+    });
+    lb.addEventListener('pointermove', function(e){
+      if(!lpTimer) return;
+      if(Math.abs(e.clientX - lpStartX) > 10 || Math.abs(e.clientY - lpStartY) > 10){ lpMoved = true; clearLp(); }
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(ev){
+      lb.addEventListener(ev, function(){ clearLp(); });
+    });
+    lb.addEventListener('contextmenu', function(e){
+      var tr = e.target.closest && e.target.closest('tr[data-row-id]');
+      if(tr && !(e.target.closest && e.target.closest('input, button'))) e.preventDefault();
+    });
+  })();
+  $('list-body').addEventListener('change', function(e){
+    var t = e.target;
+    if(t && t.matches && t.matches('input[data-usage-id]')){
+      var id = t.getAttribute('data-usage-id');
+      var rec = null;
+      for(var i = 0; i < state.records.length; i++){ if(state.records[i].id === id){ rec = state.records[i]; break; } }
+      if(!rec) return;
+      if(batchLocked()){ t.value = rec.usage || ''; return; }
+      var rawU = String(t.value || '').trim();
+      if(rawU === ''){ rec.usage = ''; t.value = ''; saveState(); return; }
+      if(!/^\d+$/.test(rawU) || parseInt(rawU, 10) < 1){ toast('使用次数要填 ≥1 的整数，不填留空'); t.value = rec.usage || ''; return; }
+      rec.usage = String(parseInt(rawU, 10));
+      t.value = rec.usage;
+      saveState();
+    }
+  });
+  $('sel-all').addEventListener('change', function(){
+    var visibleIds = visibleSortedList().map(function(r){ return r.id; });
+    if(this.checked) visibleIds.forEach(function(id){ selectedSet.add(id); });
+    else visibleIds.forEach(function(id){ selectedSet.delete(id); });
+    renderList();
+  });
+  $('batch-preview').addEventListener('input', function(e){
+    var card = e.target.closest ? e.target.closest('.bp-card') : null;
+    if(card) refreshBatchCard(card);
+  });
+  $('batch-preview').addEventListener('change', function(e){
+    var card = e.target.closest ? e.target.closest('.bp-card') : null;
+    if(card) refreshBatchCard(card);
+  });
+
+  initTheme();
+  renderAll();
+})();
+</script>
+</body>
+</html>
