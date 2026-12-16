@@ -8,10 +8,10 @@ on:
       - 'wenyou-assets.html'
       - '.github/workflows/build-apk.yml'
 
-jobs:作业:
-  build:构建:
-    runs-on: ubuntu-latest运行环境: ubuntu-latest
-    steps:步骤:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
       - uses: actions/checkout@v4
 
       - name: Set up Java 17
@@ -119,4 +119,144 @@ jobs:作业:
           import android.content.Intent;
           import android.net.Uri;
           import android.os.Build;
-          import android.os.Bundle
+          import android.os.Bundle;
+          import android.os.Environment;
+          import android.provider.MediaStore;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.ValueCallback;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import android.widget.Toast;
+
+          import java.io.File;
+          import java.io.FileOutputStream;
+          import java.io.OutputStream;
+          import java.nio.charset.StandardCharsets;
+
+          public class MainActivity extends Activity {
+              private WebView webView;
+              private ValueCallback<Uri[]> filePathCallback;
+              private static final int FILE_CHOOSER_REQUEST = 1001;
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  webView = new WebView(this);
+                  setContentView(webView);
+                  WebSettings settings = webView.getSettings();
+                  settings.setJavaScriptEnabled(true);
+                  settings.setDomStorageEnabled(true);
+                  settings.setAllowFileAccess(true);
+                  settings.setAllowContentAccess(true);
+                  settings.setDatabaseEnabled(true);
+                  webView.setWebViewClient(new WebViewClient());
+                  webView.addJavascriptInterface(new AndroidSaver(), "AndroidSaver");
+                  webView.setWebChromeClient(new WebChromeClient() {
+                      @Override
+                      public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                          if (filePathCallback != null) filePathCallback.onReceiveValue(null);
+                          filePathCallback = callback;
+                          Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                          intent.addCategory(Intent.CATEGORY_OPENABLE);
+                          intent.setType("*/*");
+                          try {
+                              startActivityForResult(Intent.createChooser(intent, "选择文件"), FILE_CHOOSER_REQUEST);
+                              return true;
+                          } catch (Exception e) {
+                              filePathCallback = null;
+                              return false;
+                          }
+                      }
+                  });
+                  try {
+                      java.io.InputStream is = getAssets().open("wenyou-assets.html");
+                      java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+                      byte[] buf = new byte[4096];
+                      int n;
+                      while ((n = is.read(buf)) != -1) bos.write(buf, 0, n);
+                      is.close();
+                      String html = new String(bos.toByteArray(), StandardCharsets.UTF_8);
+                      webView.loadDataWithBaseURL("https://wenyou.local/", html, "text/html", "utf-8", null);
+                  } catch (Exception e) {
+                      webView.loadUrl("file:///android_asset/wenyou-assets.html");
+                  }
+              }
+
+              @Override
+              protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+                  if (requestCode == FILE_CHOOSER_REQUEST) {
+                      if (filePathCallback == null) return;
+                      Uri[] result = null;
+                      if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                          result = new Uri[]{ data.getData() };
+                      }
+                      filePathCallback.onReceiveValue(result);
+                      filePathCallback = null;
+                      return;
+                  }
+                  super.onActivityResult(requestCode, resultCode, data);
+              }
+
+              @Override
+              public void onBackPressed() {
+                  if (webView != null && webView.canGoBack()) webView.goBack();
+                  else super.onBackPressed();
+              }
+
+              public class AndroidSaver {
+                  @JavascriptInterface
+                  public void saveFile(final String filename, final String content, final String mime) {
+                      final String safeName = (filename == null || filename.trim().isEmpty()) ? "wenyou-export.txt" : filename.trim();
+                      runOnUiThread(new Runnable() {
+                          @Override
+                          public void run() {
+                              try {
+                                  byte[] bytes = (content == null ? "" : content).getBytes(StandardCharsets.UTF_8);
+                                  String msg;
+                                  if (Build.VERSION.SDK_INT >= 29) {
+                                      ContentValues values = new ContentValues();
+                                      values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
+                                      values.put(MediaStore.Downloads.MIME_TYPE, mime == null ? "application/octet-stream" : mime);
+                                      values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                                      values.put(MediaStore.Downloads.IS_PENDING, 1);
+                                      Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                                      if (uri == null) throw new Exception("无法创建文件");
+                                      OutputStream out = getContentResolver().openOutputStream(uri);
+                                      out.write(bytes);
+                                      out.close();
+                                      values.clear();
+                                      values.put(MediaStore.Downloads.IS_PENDING, 0);
+                                      getContentResolver().update(uri, values, null, null);
+                                      msg = "已保存到 下载/" + safeName;
+                                  } else {
+                                      File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                                      if (dir == null) dir = getFilesDir();
+                                      File f = new File(dir, safeName);
+                                      FileOutputStream out = new FileOutputStream(f);
+                                      out.write(bytes);
+                                      out.close();
+                                      msg = "已保存到 " + f.getAbsolutePath();
+                                  }
+                                  Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show();
+                              } catch (Exception e) {
+                                  Toast.makeText(MainActivity.this, "保存失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
+                              }
+                          }
+                      });
+                  }
+              }
+          }
+          EOF
+
+      - name: Build APK
+        run: |
+          echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > local.properties
+          "$RUNNER_TEMP/gradle-8.7/bin/gradle" assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: wenyou-xiaojian-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
