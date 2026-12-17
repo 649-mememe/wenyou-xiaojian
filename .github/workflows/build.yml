@@ -1,0 +1,262 @@
+name: Build WebView APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'wenyou-assets.html'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Download Gradle
+        run: |
+          curl -sSL https://services.gradle.org/distributions/gradle-8.7-bin.zip -o "$RUNNER_TEMP/gradle.zip"
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+
+      - name: Create Android project
+        run: |
+          mkdir -p app/src/main/java/com/wenyou/xiaojian app/src/main/assets app/src/main/res/drawable
+          cp wenyou-assets.html app/src/main/assets/wenyou-assets.html
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('app/src/main/assets/wenyou-assets.html')
+          s = p.read_text(encoding='utf-8')
+          old = "  function downloadFile(filename, content, mime){\n"
+          add = "    if(window.AndroidSaver && window.AndroidSaver.saveFile){ try{ window.AndroidSaver.saveFile(filename, content, mime || 'application/octet-stream'); return; }catch(e){} }\n"
+          if old not in s:
+              raise SystemExit('downloadFile not found')
+          p.write_text(s.replace(old, old + add, 1), encoding='utf-8')
+          PY
+          cat > settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = "WenyouXiaojian"
+          include ':app'
+          EOF
+          cat > build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.5.2' apply false
+          }
+          EOF
+          cat > gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          EOF
+          cat > app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' }
+          android {
+              namespace 'com.wenyou.xiaojian'
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.wenyou.xiaojian"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName "1.0"
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          EOF
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <application
+                  android:allowBackup="true"
+                  android:label="文游小笺"
+                  android:icon="@drawable/ic_launcher"
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar"
+                  android:hardwareAccelerated="true">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+          cat > app/src/main/res/drawable/ic_launcher.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp"
+              android:viewportWidth="108" android:viewportHeight="108">
+              <path android:fillColor="#FBE7EE" android:pathData="M0,0h108v108h-108z"/>
+              <path android:fillColor="#9A586B" android:pathData="M30,24h48v60h-48z"/>
+              <path android:fillColor="#FFFFFF" android:pathData="M38,34h32v4h-32zM38,46h32v4h-32zM38,58h22v4h-22z"/>
+          </vector>
+          EOF
+          cat > app/src/main/java/com/wenyou/xiaojian/MainActivity.java <<'EOF'
+          package com.wenyou.xiaojian;
+
+          import android.app.Activity;
+          import android.content.ContentValues;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.os.Environment;
+          import android.provider.MediaStore;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.ValueCallback;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import android.widget.Toast;
+
+          import java.io.File;
+          import java.io.FileOutputStream;
+          import java.io.OutputStream;
+          import java.nio.charset.StandardCharsets;
+
+          public class MainActivity extends Activity {
+              private WebView webView;
+              private ValueCallback<Uri[]> filePathCallback;
+              private static final int FILE_CHOOSER_REQUEST = 1001;
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  webView = new WebView(this);
+                  setContentView(webView);
+                  WebSettings settings = webView.getSettings();
+                  settings.setJavaScriptEnabled(true);
+                  settings.setDomStorageEnabled(true);
+                  settings.setAllowFileAccess(true);
+                  settings.setAllowContentAccess(true);
+                  settings.setDatabaseEnabled(true);
+                  webView.setWebViewClient(new WebViewClient());
+                  webView.addJavascriptInterface(new AndroidSaver(), "AndroidSaver");
+                  webView.setWebChromeClient(new WebChromeClient() {
+                      @Override
+                      public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                          if (filePathCallback != null) filePathCallback.onReceiveValue(null);
+                          filePathCallback = callback;
+                          Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                          intent.addCategory(Intent.CATEGORY_OPENABLE);
+                          intent.setType("*/*");
+                          try {
+                              startActivityForResult(Intent.createChooser(intent, "选择文件"), FILE_CHOOSER_REQUEST);
+                              return true;
+                          } catch (Exception e) {
+                              filePathCallback = null;
+                              return false;
+                          }
+                      }
+                  });
+                  try {
+                      java.io.InputStream is = getAssets().open("wenyou-assets.html");
+                      java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+                      byte[] buf = new byte[4096];
+                      int n;
+                      while ((n = is.read(buf)) != -1) bos.write(buf, 0, n);
+                      is.close();
+                      String html = new String(bos.toByteArray(), StandardCharsets.UTF_8);
+                      webView.loadDataWithBaseURL("https://wenyou.local/", html, "text/html", "utf-8", null);
+                  } catch (Exception e) {
+                      webView.loadUrl("file:///android_asset/wenyou-assets.html");
+                  }
+              }
+
+              @Override
+              protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+                  if (requestCode == FILE_CHOOSER_REQUEST) {
+                      if (filePathCallback == null) return;
+                      Uri[] result = null;
+                      if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                          result = new Uri[]{ data.getData() };
+                      }
+                      filePathCallback.onReceiveValue(result);
+                      filePathCallback = null;
+                      return;
+                  }
+                  super.onActivityResult(requestCode, resultCode, data);
+              }
+
+              @Override
+              public void onBackPressed() {
+                  if (webView != null && webView.canGoBack()) webView.goBack();
+                  else super.onBackPressed();
+              }
+
+              public class AndroidSaver {
+                  @JavascriptInterface
+                  public void saveFile(final String filename, final String content, final String mime) {
+                      final String safeName = (filename == null || filename.trim().isEmpty()) ? "wenyou-export.txt" : filename.trim();
+                      runOnUiThread(new Runnable() {
+                          @Override
+                          public void run() {
+                              try {
+                                  byte[] bytes = (content == null ? "" : content).getBytes(StandardCharsets.UTF_8);
+                                  String msg;
+                                  if (Build.VERSION.SDK_INT >= 29) {
+                                      ContentValues values = new ContentValues();
+                                      values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
+                                      values.put(MediaStore.Downloads.MIME_TYPE, mime == null ? "application/octet-stream" : mime);
+                                      values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                                      values.put(MediaStore.Downloads.IS_PENDING, 1);
+                                      Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                                      if (uri == null) throw new Exception("无法创建文件");
+                                      OutputStream out = getContentResolver().openOutputStream(uri);
+                                      out.write(bytes);
+                                      out.close();
+                                      values.clear();
+                                      values.put(MediaStore.Downloads.IS_PENDING, 0);
+                                      getContentResolver().update(uri, values, null, null);
+                                      msg = "已保存到 下载/" + safeName;
+                                  } else {
+                                      File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                                      if (dir == null) dir = getFilesDir();
+                                      File f = new File(dir, safeName);
+                                      FileOutputStream out = new FileOutputStream(f);
+                                      out.write(bytes);
+                                      out.close();
+                                      msg = "已保存到 " + f.getAbsolutePath();
+                                  }
+                                  Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show();
+                              } catch (Exception e) {
+                                  Toast.makeText(MainActivity.this, "保存失败：" + e.getMessage(), Toast.LENGTH_LONG).show();
+                              }
+                          }
+                      });
+                  }
+              }
+          }
+          EOF
+
+      - name: Build APK
+        run: |
+          echo "sdk.dir=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" > local.properties
+          "$RUNNER_TEMP/gradle-8.7/bin/gradle" assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: wenyou-xiaojian-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
